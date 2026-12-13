@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kairos ERP | Internal system of PT Kairos Sukses Sejahtera</title>
 <meta name="description" content="Kairos ERP is the private business system of PT Kairos Sukses Sejahtera, a tire importer in North Jakarta. Staff use it for inventory, import batches, invoicing, accounts and tax records.">
-<link rel="canonical" href="{{ url('/') }}">
+<link rel="canonical" href="{{ rtrim(config('app.url'), '/') }}/">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kairos ERP">
 <meta property="og:description" content="Private business system of PT Kairos Sukses Sejahtera, tire importer in North Jakarta.">
-<meta property="og:url" content="{{ url('/') }}">
+<meta property="og:url" content="{{ rtrim(config('app.url'), '/') }}/">
 <meta name="theme-color" content="#16191E">
 <link rel="icon" href="/favicon.ico">
-<script type="application/ld+json">{"@@context":"https://schema.org","@@type":"WebApplication","name":"Kairos ERP","url":"{{ url('/') }}","applicationCategory":"BusinessApplication","description":"Private ERP for inventory, import batches, invoicing, accounts and tax records. Staff login required.","publisher":{"@@type":"Organization","name":"PT Kairos Sukses Sejahtera","url":"https://kairosjakarta.com/","address":{"@@type":"PostalAddress","addressLocality":"North Jakarta","addressCountry":"ID"}}}</script>
+<script type="application/ld+json">{"@@context":"https://schema.org","@@type":"WebApplication","name":"Kairos ERP","url":"{{ rtrim(config('app.url'), '/') }}/","applicationCategory":"BusinessApplication","description":"Private ERP for inventory, import batches, invoicing, accounts and tax records. Staff login required.","publisher":{"@@type":"Organization","name":"PT Kairos Sukses Sejahtera","url":"https://kairosjakarta.com/","address":{"@@type":"PostalAddress","addressLocality":"North Jakarta","addressCountry":"ID"}}}</script>
 <style>
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#F2F3F5;color:#16191E;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
