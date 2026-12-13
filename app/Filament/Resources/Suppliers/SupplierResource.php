@@ -10,6 +10,8 @@ use App\Filament\Resources\Suppliers\Schemas\SupplierForm;
 use App\Filament\Resources\Suppliers\Schemas\SupplierInfolist;
 use App\Filament\Resources\Suppliers\Tables\SuppliersTable;
 use App\Models\Supplier;
+use App\Support\NavGroup;
+use App\Traits\HasModuleToggle;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -18,9 +20,19 @@ use Filament\Tables\Table;
 
 class SupplierResource extends Resource
 {
+    use HasModuleToggle;
+
+    protected static ?string $moduleKey = 'purchase_orders';
+
     protected static ?string $model = Supplier::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
+
+    protected static string|\UnitEnum|null $navigationGroup = NavGroup::INVENTORY;
+
+    protected static ?int $navigationSort = 50;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     public static function form(Schema $schema): Schema
     {
@@ -35,13 +47,6 @@ class SupplierResource extends Resource
     public static function table(Table $table): Table
     {
         return SuppliersTable::configure($table);
-    }
-
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
     }
 
     public static function getPages(): array

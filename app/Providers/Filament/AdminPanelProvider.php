@@ -27,6 +27,10 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
+    private ?UiPreference $uiPreference = null;
+
+    private bool $uiLoaded = false;
+
     public function panel(Panel $panel): Panel
     {
         return $panel
@@ -39,14 +43,16 @@ class AdminPanelProvider extends PanelProvider
             ->font('IBM Plex Sans')
             ->colors(fn (): array => $this->brandColors())
             ->darkMode()
-            ->defaultThemeMode(ThemeMode::System)
+            ->defaultThemeMode(ThemeMode::tryFrom((string) $this->ui()?->default_theme_mode) ?? ThemeMode::System)
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->maxContentWidth(Width::Full)
             ->sidebarCollapsibleOnDesktop()
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->unsavedChangesAlerts()
             ->navigationGroups(array_map(
-                fn (string $group) => NavigationGroup::make($group)->collapsible(),
+                fn (string $group) => NavigationGroup::make($group)
+                    ->label(($this->ui()?->navigation_labels_json[$group] ?? null) ?: $group)
+                    ->collapsible(),
                 NavGroup::all(),
             ))
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('filament.hooks.brand-tokens')->render())
@@ -74,20 +80,26 @@ class AdminPanelProvider extends PanelProvider
             ]);
     }
 
+    /** UI preferences, or null while the DB is not migrated yet (fresh install / build step). */
+    protected function ui(): ?UiPreference
+    {
+        if ($this->uiLoaded === false) {
+            $this->uiLoaded = true;
+            try {
+                $this->uiPreference = Schema::hasTable('ui_preferences') ? UiPreference::current() : null;
+            } catch (\Throwable) {
+                $this->uiPreference = null;
+            }
+        }
+
+        return $this->uiPreference;
+    }
+
     /** @return array<string, mixed> */
     protected function brandColors(): array
     {
-        $primary = '#2F5BEA';
-        $accent = '#0E9F6E';
-        try {
-            if (Schema::hasTable('ui_preferences')) {
-                $ui = UiPreference::current();
-                $primary = $ui->brand_primary_hex ?: $primary;
-                $accent = $ui->brand_accent_hex ?: $accent;
-            }
-        } catch (\Throwable) {
-            // DB not ready (fresh install / build step): fall back to defaults.
-        }
+        $primary = $this->ui()?->brand_primary_hex ?: '#2F5BEA';
+        $accent = $this->ui()?->brand_accent_hex ?: '#0E9F6E';
 
         return [
             'primary' => Color::hex($primary),

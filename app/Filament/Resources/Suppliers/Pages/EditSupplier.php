@@ -15,7 +15,7 @@ class EditSupplier extends EditRecord
     {
         return [
             ViewAction::make(),
-            DeleteAction::make(),
+            DeleteAction::make()->hidden(fn ($record) => $record->purchaseOrders()->exists()),
         ];
     }
 }

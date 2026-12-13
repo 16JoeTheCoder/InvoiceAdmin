@@ -10,3 +10,10 @@
 - Fonts: IBM Plex Sans/Mono (Impeccable flags Inter-everywhere as a default tell). Vite's Bunny font plugin removed because build machines may be offline; Filament loads the font at runtime.
 - Credit notes settle receivables by increasing the source invoice's `paid_amount` (status recalculated), keeping AR on one table.
 - `Model::preventLazyLoading()` outside production so N+1 queries fail loudly during development and tests.
+
+## Phase 2 (Lead integration)
+- Roles: one abstract `App\Policies\RolePolicy` (read/write role lists, Super Admin passes via `before`) + one tiny policy per model, auto-discovered. Pages use `$moduleRoles`. Users with no role see only the dashboard.
+- Settings pages (Module manager, UI studio, Company) are Super Admin only.
+- UI studio settings applied in `AdminPanelProvider`: default theme mode, nav group labels; collapsed sidebar is seeded into localStorage on first visit only.
+- Built assets (`public/build`, Filament's published css/js/fonts) are committed, because Hostinger shared hosting has no Node build step.
+- Larastan/phpstan could not be installed in the build VM (GitHub downloads blocked by the egress proxy). `phpstan.neon` (level 5) is committed; run `vendor/bin/phpstan analyse` after `composer install` on a machine with GitHub access. Substitute checks: `php -l` on every file, autoload of every app class, full test suite.

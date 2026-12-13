@@ -6,3 +6,5 @@
 - [ ] Phase 1: S1–S7 subagents in parallel.
 - [ ] Phase 2: integration, roles, phpstan, build, pass-2 polish.
 - [ ] Phase 3: V1 seeder + smoke tests, browser QA, HOSTINGER_DEPLOY.md, HANDOFF.md, local commit.
+- Phase 1 done: S1–S7 subagents delivered; 68 tests / 527 assertions green.
+- Phase 2: policies + RoleSeeder/DatabaseSeeder, schedules (backup cleanup, mark overdue), UI studio settings wired into the panel, customer statement action, activity timelines (Invoices/Products/POs), quick-view slide-overs, `.kairos-code` mono inputs, LeadIntegrationTest. phpstan blocked (no GitHub egress).
