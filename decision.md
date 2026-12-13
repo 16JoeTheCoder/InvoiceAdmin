@@ -17,3 +17,8 @@
 - UI studio settings applied in `AdminPanelProvider`: default theme mode, nav group labels; collapsed sidebar is seeded into localStorage on first visit only.
 - Built assets (`public/build`, Filament's published css/js/fonts) are committed, because Hostinger shared hosting has no Node build step.
 - Larastan/phpstan could not be installed in the build VM (GitHub downloads blocked by the egress proxy). `phpstan.neon` (level 5) is committed; run `vendor/bin/phpstan analyse` after `composer install` on a machine with GitHub access. Substitute checks: `php -l` on every file, autoload of every app class, full test suite.
+
+## Phase 3
+- PPh 22 import is creditable prepaid tax: excluded from landed-cost allocation (WAC), booked to PPh 22 Dibayar Dimuka. Fixes the stock-vs-GL mismatch V1 found.
+- App timezone defaults to Asia/Jakarta (tax periods, overdue job). `/` redirects to `/admin`.
+- Queue is `sync` (no worker on shared hosting).

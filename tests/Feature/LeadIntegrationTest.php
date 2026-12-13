@@ -72,4 +72,23 @@ class LeadIntegrationTest extends TestCase
             ->assertHasNoTableActionErrors()
             ->assertFileDownloaded('Statement-C-001.pdf');
     }
+
+    public function test_lead_pph22_import_is_not_capitalised_into_stock_cost(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $supplier = \App\Models\Supplier::create(['code' => 'SUP-KR', 'name' => 'Kumho Tire Co. (demo)', 'country' => 'KR']);
+        $warehouse = \App\Models\Warehouse::create(['code' => 'JKT', 'name' => 'Jakarta HQ', 'is_default' => true]);
+        $product = Product::create(['sku' => 'KUM-IMP-1', 'name' => 'Crugen HP71 235/60R18', 'brand' => 'Kumho']);
+        $po = \App\Models\PurchaseOrder::create(['number' => 'PO-T-1', 'supplier_id' => $supplier->id, 'warehouse_id' => $warehouse->id, 'status' => 'ordered', 'is_import' => true, 'order_date' => now()]);
+        $po->items()->create(['product_id' => $product->id, 'qty' => 10, 'unit_price' => '1000000']);
+        $po->landedCosts()->create(['type' => 'freight', 'amount' => '1000000', 'allocation_method' => 'value']);
+        $po->landedCosts()->create(['type' => 'pph22_import', 'amount' => '250000', 'allocation_method' => 'value']);
+
+        app(\App\Contracts\ImportLandedCostInterface::class)->allocateToPurchaseOrder($po);
+
+        $item = $po->items()->first();
+        $this->assertSame('1000000.00', (string) $item->landed_cost_alloc);
+        $this->assertSame('1100000.00', (string) $item->landed_unit_cost);
+        $this->assertSame('1250000.00', (string) $po->fresh()->landed_cost_total);
+    }
 }

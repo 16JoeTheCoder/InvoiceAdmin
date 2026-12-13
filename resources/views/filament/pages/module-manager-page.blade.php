@@ -42,7 +42,7 @@
                 @if ($category !== 'all' && $module->category !== $category) hidden @endif
             >
                 <header class="kairos-module-card-head">
-                    <h3 id="module-{{ $module->key }}-name">{{ $module->name }}</h3>
+                    <h2 id="module-{{ $module->key }}-name">{{ $module->name }}</h2>
                     <button
                         type="button"
                         role="switch"

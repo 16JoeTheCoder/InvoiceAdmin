@@ -25,7 +25,7 @@ final class ModuleCatalog
             'stock_opname' => ['name' => 'Stock opname', 'category' => 'Inventory & Logistics', 'description' => 'Rapid physical counts with variance preview and audited adjustments.', 'depends_on' => []],
             'stock_transfers' => ['name' => 'Stock transfers', 'category' => 'Inventory & Logistics', 'description' => 'Move stock between warehouses with printable transfer slips.', 'depends_on' => ['warehouses_multi']],
             'dot_batch_tracking' => ['name' => 'DOT batch tracking', 'category' => 'Inventory & Logistics', 'description' => 'Track tire manufacturing week/year and flag aging stock.', 'depends_on' => []],
-            'import_landed_cost' => ['name' => 'Import landed cost', 'category' => 'Inventory & Logistics', 'description' => 'Allocate freight, duty, trucking and PPh 22 into unit cost.', 'depends_on' => ['purchase_orders']],
+            'import_landed_cost' => ['name' => 'Import landed cost', 'category' => 'Inventory & Logistics', 'description' => 'Allocate freight, duty and trucking into unit cost; PPh 22 is booked as prepaid tax.', 'depends_on' => ['purchase_orders']],
             'purchase_orders' => ['name' => 'Purchase orders', 'category' => 'Inventory & Logistics', 'description' => 'Supplier POs with goods receipt and weighted-average costing.', 'depends_on' => []],
             'quotations_so' => ['name' => 'Quotations & sales orders', 'category' => 'Sales & Commercial', 'description' => 'Penawaran to sales order to invoice in one click each.', 'depends_on' => []],
             'credit_notes' => ['name' => 'Credit notes', 'category' => 'Sales & Commercial', 'description' => 'Sales returns that restock goods and reverse receivables.', 'depends_on' => []],

@@ -8,3 +8,4 @@
 - [ ] Phase 3: V1 seeder + smoke tests, browser QA, HOSTINGER_DEPLOY.md, HANDOFF.md, local commit.
 - Phase 1 done: S1–S7 subagents delivered; 68 tests / 527 assertions green.
 - Phase 2: policies + RoleSeeder/DatabaseSeeder, schedules (backup cleanup, mark overdue), UI studio settings wired into the panel, customer statement action, activity timelines (Invoices/Products/POs), quick-view slide-overs, `.kairos-code` mono inputs, LeadIntegrationTest. phpstan blocked (no GitHub egress).
+- Phase 3: V1 KairosDemoSeeder + KairosErpSmokeTest (11 gate tests, all pass). Lead fixed PPh 22 capitalisation, `/` → `/admin`, timezone Asia/Jakarta, module card heading level. Live-server crawl of 70 admin routes clean. Browser QA not possible in VM (see VERIFIER_REPORT). Deploy docs + HANDOFF written. Final: 82 tests green.

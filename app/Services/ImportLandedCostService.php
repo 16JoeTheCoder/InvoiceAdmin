@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Contracts\ImportLandedCostInterface;
 use App\Contracts\ModuleRegistryInterface;
+use App\Enums\LandedCostType;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Support\MoneyMath;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class ImportLandedCostService implements ImportLandedCostInterface
 {
-    /** Spread every landed cost over the PO lines and snapshot landed_unit_cost. Idempotent: overwrites. */
+    /** Spread every capitalisable landed cost (all but PPh 22) over the PO lines and snapshot landed_unit_cost. Idempotent: overwrites. */
     public function allocateToPurchaseOrder(PurchaseOrder $po): void
     {
         if (! app(ModuleRegistryInterface::class)->isEnabled('import_landed_cost')) {
@@ -28,6 +29,10 @@ class ImportLandedCostService implements ImportLandedCostInterface
 
             $alloc = $items->map(fn () => '0.00')->all();
             foreach ($po->landedCosts as $cost) {
+                // PPh 22 import is a prepaid, creditable income tax: it is booked to PPh 22 Dibayar Dimuka, never capitalised into stock cost.
+                if ($cost->type === LandedCostType::Pph22Import) {
+                    continue;
+                }
                 $parts = MoneyMath::allocate($cost->amount, $this->weights($items->all(), $cost->allocation_method));
                 foreach ($parts as $id => $part) {
                     $alloc[$id] = MoneyMath::add($alloc[$id], $part);
