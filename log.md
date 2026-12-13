@@ -13,3 +13,5 @@
 ## 2026-12-13 Hostinger deploy
 - Deployed main to Hostinger via a one-off cron script (no SSH from the agent). DB u691435574_kairoserp, base seed only, no demo data.
 - Added landing page, robots/sitemap/llms.txt, NoIndex middleware on the panel, kairos:create-admin, scripts/hostinger-deploy.sh, cache/compress rules in public/.htaccess.
+
+- 2026-12-13: Live at https://invoice.kairosjakarta.com (SSL active). Agent-readiness 62 -> 73. Filament CSS served brotli (706KB -> 63KB) with 1y cache. PageSpeed API over daily quota, not run.

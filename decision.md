@@ -28,3 +28,5 @@
 - `/` is now a small public page that says what the system is (for search and AI tools). /admin, /livewire and /storage are blocked in robots.txt and the panel sends X-Robots-Tag: noindex.
 - First admin is created with `php artisan kairos:create-admin you@example.com --name=Josef` (hidden password prompt), so no password ever sits in code or chat.
 - Static files get 1-year browser caching (Filament assets are versioned by ?v=, Vite assets are hashed) and gzip.
+
+- 2026-12-13: Cloudflare A record invoice -> 145.79.14.23 (DNS only, so Hostinger issues SSL). AI visibility: Organization JSON-LD graph, Content-Signal (ai-train=no), sitemap lastmod, Link header to llms.txt. No MCP card / WebMCP / markdown variant: private ERP, not worth it.
