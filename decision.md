@@ -22,3 +22,9 @@
 - PPh 22 import is creditable prepaid tax: excluded from landed-cost allocation (WAC), booked to PPh 22 Dibayar Dimuka. Fixes the stock-vs-GL mismatch V1 found.
 - App timezone defaults to Asia/Jakarta (tax periods, overdue job). `/` redirects to `/admin`.
 - Queue is `sync` (no worker on shared hosting).
+
+## 2026-12-13 Live deploy at invoice.kairosjakarta.com
+- Site lives at invoice.kairosjakarta.com (not erp.). App in ~/domains/invoice.kairosjakarta.com/kairos, public_html is a symlink to kairos/public. .env only on the server.
+- `/` is now a small public page that says what the system is (for search and AI tools). /admin, /livewire and /storage are blocked in robots.txt and the panel sends X-Robots-Tag: noindex.
+- First admin is created with `php artisan kairos:create-admin you@example.com --name=Josef` (hidden password prompt), so no password ever sits in code or chat.
+- Static files get 1-year browser caching (Filament assets are versioned by ?v=, Vite assets are hashed) and gzip.

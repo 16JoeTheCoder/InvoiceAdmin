@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Allow: /$
+Allow: /llms.txt
+Disallow: /admin
+Disallow: /livewire
+Disallow: /storage
+
+Sitemap: https://invoice.kairosjakarta.com/sitemap.xml
