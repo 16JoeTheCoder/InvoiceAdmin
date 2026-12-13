@@ -7,7 +7,8 @@ export PATH=/opt/alt/php83/usr/bin:$PATH
 PHP=/opt/alt/php83/usr/bin/php
 echo "=== deploy $(date -Is) $(git log --oneline -1) ==="
 $PHP artisan down --retry=15 || true
-composer install --no-dev --optimize-autoloader --no-interaction --no-progress 2>&1 | tail -n 5
+COMPOSER=$(command -v composer || ls /usr/local/bin/composer /usr/bin/composer /opt/alt/php83/usr/bin/composer 2>/dev/null | head -1)
+$PHP $COMPOSER install --no-dev --optimize-autoloader --no-interaction --no-progress 2>&1 | tail -n 5
 $PHP artisan migrate --force
 [ -e public/storage ] || ln -s ../storage/app/public public/storage
 chmod -R ug+rwX storage bootstrap/cache
