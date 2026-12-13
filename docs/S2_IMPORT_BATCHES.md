@@ -1,0 +1,12 @@
+# S2 — Import landed cost, DOT batches, inter-warehouse transfers
+
+Read `docs/01_LEAD_CONTRACT.md` + `DESIGN.md`. Owned files: contract §2 (S2 row). Stock writes only through `StockLedgerInterface` (S1 implements it in parallel; code against the interface).
+
+## Build
+1. `ImportLandedCostService implements ImportLandedCostInterface` (replace stub). For each `po_landed_costs` row split `amount` with `MoneyMath::allocate()` over items by weight: `value` → `line_total` (qty × unit_price), `qty` → qty, `weight` → qty × product.weight_kg (fallback to qty when all weights are 0). Sum per item → `landed_cost_alloc`; `landed_unit_cost = (line_total + alloc) / qty` (MoneyMath::div, 2 dp); `landed_cost_total` on the PO. Recompute `line_total` first. Idempotent (overwrites).
+2. **ProductBatches** resource (module `dot_batch_tracking`, nav INVENTORY, read-mostly): product, warehouse, DOT code (mono), mfg week/year, age in months (from mfg_date), qty. Age badge: ≥24 months danger, ≥18 warning, else success. Filters: aging bucket, warehouse, brand. Add a static helper on the service-free side: `App\Filament\Resources\ProductBatches\ProductBatchResource::fefoBatches(int $productId, int $warehouseId)` returning batches with qty > 0 oldest mfg_date first (used by the invoice batch picker in S3 via the model query, so just document the query in your report).
+3. **StockTransfers** resource (module `stock_transfers`, nav INVENTORY): number from `DocumentNumber::next('stock_transfer')`, from/to warehouse (must differ), date, items repeater (product, optional batch filtered by product+from warehouse with qty>0, qty with available-stock hint via `StockLedgerInterface::getAvailableStock`). Lifecycle actions: `Ship` (draft → in_transit via `transferStock($t,'ship')`), `Receive` (in_transit → received via `transferStock($t,'receive')`), `Cancel` (draft only), `Print slip` (PDF). Table column "Days of stock" per line is not needed; instead add a "Velocity" infolist entry per item: days of stock = on hand at destination ÷ (units invoiced from destination in last 30 days / 30), shown as `∞` when no sales.
+4. `resources/views/pdf/stock-transfer.blade.php`: A4 transfer slip extending `pdf.layout` (title "Surat Transfer Stok"), from/to, lines with SKU, name, DOT, qty, signatures (`pdf._signature` with Pengirim / Penerima).
+
+## Tests (`tests/Feature/S2ImportTest.php`)
+Allocation by value/qty/weight sums exactly to the landed cost; landed_unit_cost correct for a 2-line PO with freight 1,000,000 + duty 500,000; transfer slip PDF bytes start with `%PDF-`.

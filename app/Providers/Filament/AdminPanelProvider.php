@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use App\Models\UiPreference;
+use App\Support\NavGroup;
+use Filament\Enums\ThemeMode;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
+use Filament\Pages\Dashboard;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+class AdminPanelProvider extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->default()
+            ->id('admin')
+            ->path('admin')
+            ->login()
+            ->spa()
+            ->brandName('Kairos ERP')
+            ->font('IBM Plex Sans')
+            ->colors(fn (): array => $this->brandColors())
+            ->darkMode()
+            ->defaultThemeMode(ThemeMode::System)
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->maxContentWidth(Width::Full)
+            ->sidebarCollapsibleOnDesktop()
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->unsavedChangesAlerts()
+            ->navigationGroups(array_map(
+                fn (string $group) => NavigationGroup::make($group)->collapsible(),
+                NavGroup::all(),
+            ))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('filament.hooks.brand-tokens')->render())
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): string => Blade::render("@vite('resources/js/kairos-motion.js')"))
+            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
+            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
+            ->pages([
+                Dashboard::class,
+            ])
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            ->widgets([])
+            ->middleware([
+                DisableBladeIconComponents::class,
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                ShareErrorsFromSession::class,
+                PreventRequestForgery::class,
+                AuthenticateSession::class,
+                SubstituteBindings::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([
+                Authenticate::class,
+            ]);
+    }
+
+    /** @return array<string, mixed> */
+    protected function brandColors(): array
+    {
+        $primary = '#2F5BEA';
+        $accent = '#0E9F6E';
+        try {
+            if (Schema::hasTable('ui_preferences')) {
+                $ui = UiPreference::current();
+                $primary = $ui->brand_primary_hex ?: $primary;
+                $accent = $ui->brand_accent_hex ?: $accent;
+            }
+        } catch (\Throwable) {
+            // DB not ready (fresh install / build step): fall back to defaults.
+        }
+
+        return [
+            'primary' => Color::hex($primary),
+            'success' => Color::hex($accent),
+            'gray' => Color::Slate,
+            'info' => Color::Sky,
+            'warning' => Color::Amber,
+            'danger' => Color::Rose,
+        ];
+    }
+}

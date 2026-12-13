@@ -1,0 +1,8 @@
+# log.md — build progress (keeps the agent on track)
+
+## 2026-12-13
+- [x] Phase 0: Laravel 13 + Filament 5 + packages installed; Impeccable skill copied to `.claude/skills/impeccable`; gsap installed.
+- [x] Phase 0: frozen schema (4 migrations, 45 tables + spatie), 40 models, enums, MoneyMath, contracts, HasModuleToggle, ModuleRegistry, TaxCalculator, DocumentNumber, Pdf layout, panel provider, DESIGN.md, docs/01_LEAD_CONTRACT.md, S1–S7 + verifier specs.
+- [ ] Phase 1: S1–S7 subagents in parallel.
+- [ ] Phase 2: integration, roles, phpstan, build, pass-2 polish.
+- [ ] Phase 3: V1 seeder + smoke tests, browser QA, HOSTINGER_DEPLOY.md, HANDOFF.md, local commit.
