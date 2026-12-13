@@ -9,3 +9,9 @@
 - Phase 1 done: S1–S7 subagents delivered; 68 tests / 527 assertions green.
 - Phase 2: policies + RoleSeeder/DatabaseSeeder, schedules (backup cleanup, mark overdue), UI studio settings wired into the panel, customer statement action, activity timelines (Invoices/Products/POs), quick-view slide-overs, `.kairos-code` mono inputs, LeadIntegrationTest. phpstan blocked (no GitHub egress).
 - Phase 3: V1 KairosDemoSeeder + KairosErpSmokeTest (11 gate tests, all pass). Lead fixed PPh 22 capitalisation, `/` → `/admin`, timezone Asia/Jakarta, module card heading level. Live-server crawl of 70 admin routes clean. Browser QA not possible in VM (see VERIFIER_REPORT). Deploy docs + HANDOFF written. Final: 82 tests green.
+
+## 2026-12-13 Hostinger deploy
+- Deployed main to Hostinger via a one-off cron script (no SSH from the agent). DB u691435574_kairoserp, base seed only, no demo data.
+- Added landing page, robots/sitemap/llms.txt, NoIndex middleware on the panel, kairos:create-admin, scripts/hostinger-deploy.sh, cache/compress rules in public/.htaccess.
+
+- 2026-12-13: Live at https://invoice.kairosjakarta.com (SSL active). Agent-readiness 62 -> 73. Filament CSS served brotli (706KB -> 63KB) with 1y cache. PageSpeed API over daily quota, not run.

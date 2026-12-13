@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /$
+Allow: /llms.txt
+Disallow: /admin
+Disallow: /livewire
+Disallow: /storage
+
+Sitemap: https://invoice.kairosjakarta.com/sitemap.xml

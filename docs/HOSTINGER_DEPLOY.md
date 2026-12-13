@@ -1,5 +1,7 @@
 # Deploying Kairos ERP to Hostinger (Premium shared hosting)
 
+> **Live setup (Dec 2026):** the app runs at `https://invoice.kairosjakarta.com`. Code is in `~/domains/invoice.kairosjakarta.com/kairos`, `public_html` is a symlink to `kairos/public`, and `.env` exists only on the server. To update: `git pull` in `kairos`, then `bash scripts/hostinger-deploy.sh`. First admin: `php artisan kairos:create-admin you@kairosjakarta.com --name=Josef` (asks for the password). hPanel cron jobs run without a shell, so `cd`, `&&` and `;` do not work there: call one program per job (for example `/bin/bash /home/u691435574/domains/invoice.kairosjakarta.com/kairos/scripts/hostinger-deploy.sh`).
+
 Target: `https://erp.kairosjakarta.com`, PHP 8.3 or 8.4, MySQL 8, standard cron. No Node, Redis or queue worker is needed on the server: built CSS/JS (`public/build`, `public/css|js|fonts/filament`) is committed.
 
 ## 1. hPanel setup (once)
