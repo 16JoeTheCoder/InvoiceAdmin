@@ -13,7 +13,7 @@
 <meta property="og:url" content="{{ rtrim(config('app.url'), '/') }}/">
 <meta name="theme-color" content="#16191E">
 <link rel="icon" href="/favicon.ico">
-<script type="application/ld+json">{"@@context":"https://schema.org","@@type":"WebApplication","name":"Kairos ERP","url":"{{ rtrim(config('app.url'), '/') }}/","applicationCategory":"BusinessApplication","description":"Private ERP for inventory, import batches, invoicing, accounts and tax records. Staff login required.","publisher":{"@@type":"Organization","name":"PT Kairos Sukses Sejahtera","url":"https://kairosjakarta.com/","address":{"@@type":"PostalAddress","addressLocality":"North Jakarta","addressCountry":"ID"}}}</script>
+<script type="application/ld+json">{"@@context":"https://schema.org","@@graph":[{"@@type":"Organization","@@id":"https://kairosjakarta.com/#org","name":"PT Kairos Sukses Sejahtera","url":"https://kairosjakarta.com/","address":{"@@type":"PostalAddress","addressLocality":"North Jakarta","addressRegion":"DKI Jakarta","addressCountry":"ID"}},{"@@type":"WebApplication","name":"Kairos ERP","url":"{{ rtrim(config('app.url'), '/') }}/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Private ERP for inventory, import batches, invoicing, accounts and tax records. Staff login required.","publisher":{"@@id":"https://kairosjakarta.com/#org"}},{"@@type":"WebPage","name":"Kairos ERP","url":"{{ rtrim(config('app.url'), '/') }}/","inLanguage":"en","about":{"@@id":"https://kairosjakarta.com/#org"}}]}</script>
 <style>
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#F2F3F5;color:#16191E;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -32,7 +32,7 @@ footer{margin-top:28px;font-size:14px;color:#5B616B}footer a{color:#1F4E86}
 <h1>Kairos ERP</h1>
 <p>Kairos ERP is the private business system of PT Kairos Sukses Sejahtera, a tire importer in North Jakarta, Indonesia. Our staff use it to run inventory, import batches, invoicing, customer accounts, the general ledger and tax records.</p>
 <p>It is not a public shop. Everything inside needs a staff account.</p>
-<a class="btn" href="{{ url('/admin/login') }}" rel="nofollow">Staff sign in</a>
+<a class="btn" href="{{ rtrim(config('app.url'), '/') }}/admin/login" rel="nofollow">Staff sign in</a>
 <footer>Looking for tires or company information? Visit <a href="https://kairosjakarta.com/">kairosjakarta.com</a>.</footer>
 </main>
 </body>
