@@ -16,4 +16,10 @@ class ExampleTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_public_landing_page_describes_the_site_and_panel_is_noindex(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Kairos ERP')->assertSee('Staff sign in');
+        $this->get('/admin/login')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
 }
