@@ -1,0 +1,11 @@
+# log.md — build progress (keeps the agent on track)
+
+## 2026-12-13
+- [x] Phase 0: Laravel 13 + Filament 5 + packages installed; Impeccable skill copied to `.claude/skills/impeccable`; gsap installed.
+- [x] Phase 0: frozen schema (4 migrations, 45 tables + spatie), 40 models, enums, MoneyMath, contracts, HasModuleToggle, ModuleRegistry, TaxCalculator, DocumentNumber, Pdf layout, panel provider, DESIGN.md, docs/01_LEAD_CONTRACT.md, S1–S7 + verifier specs.
+- [ ] Phase 1: S1–S7 subagents in parallel.
+- [ ] Phase 2: integration, roles, phpstan, build, pass-2 polish.
+- [ ] Phase 3: V1 seeder + smoke tests, browser QA, HOSTINGER_DEPLOY.md, HANDOFF.md, local commit.
+- Phase 1 done: S1–S7 subagents delivered; 68 tests / 527 assertions green.
+- Phase 2: policies + RoleSeeder/DatabaseSeeder, schedules (backup cleanup, mark overdue), UI studio settings wired into the panel, customer statement action, activity timelines (Invoices/Products/POs), quick-view slide-overs, `.kairos-code` mono inputs, LeadIntegrationTest. phpstan blocked (no GitHub egress).
+- Phase 3: V1 KairosDemoSeeder + KairosErpSmokeTest (11 gate tests, all pass). Lead fixed PPh 22 capitalisation, `/` → `/admin`, timezone Asia/Jakarta, module card heading level. Live-server crawl of 70 admin routes clean. Browser QA not possible in VM (see VERIFIER_REPORT). Deploy docs + HANDOFF written. Final: 82 tests green.

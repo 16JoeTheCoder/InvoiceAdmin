@@ -1,0 +1,406 @@
+@import url('https://fonts.bunny.net/css?family=ibm-plex-mono:400,500&display=swap');
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/* ── Tokens (DESIGN.md §2) ─────────────────────────────────────────────── */
+:root {
+    --kairos-brand: #2F5BEA;
+    --kairos-accent: #0E9F6E;
+    --k-ground: #F5F6F8;
+    --k-surface: #FFFFFF;
+    --k-shell: #0F1726;
+    --k-shell-hover: rgb(255 255 255 / 0.06);
+    --k-shell-text: #C9D1DE;
+    --k-shell-muted: #8E98AA;
+    --k-hairline: #E3E7EE;
+    --k-text: #1B2230;
+    --k-muted: #5B6476;
+    --k-focus: var(--kairos-brand);
+    --k-overlay-shadow: 0 12px 32px -8px rgb(15 23 38 / 0.18), 0 2px 6px rgb(15 23 38 / 0.06);
+    --k-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dark {
+    --kairos-accent: #34D399;
+    --k-ground: #0B0F17;
+    --k-surface: #111827;
+    --k-shell: #070A11;
+    --k-hairline: #1F2937;
+    --k-text: #E6E9EF;
+    --k-muted: #9AA3B2;
+    --k-focus: var(--primary-400, var(--kairos-brand));
+    --k-overlay-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.6);
+}
+
+/* ── Browser surfaces (§5) ─────────────────────────────────────────────── */
+html {
+    caret-color: var(--kairos-brand);
+    scrollbar-color: var(--k-hairline) transparent;
+    scrollbar-width: thin;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--kairos-brand) 20%, transparent);
+}
+
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--k-hairline);
+    border-radius: 8px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+a,
+.fi-link {
+    text-underline-offset: 3px;
+}
+
+a:focus-visible,
+button:focus-visible,
+[role='switch']:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--k-focus);
+    outline-offset: 2px;
+}
+
+/* ── Type & figures (§1, §4) ───────────────────────────────────────────── */
+.kairos-code,
+.kairos-code input {
+    font-family: var(--k-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+}
+
+.kairos-num,
+.kairos-num input,
+.fi-wi-stats-overview-stat-value,
+.fi-ta-cell.fi-align-end,
+.fi-ta-text-item.fi-align-end {
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+.kairos-muted {
+    color: var(--k-muted);
+    font-size: 0.8125rem;
+}
+
+.kairos-ledger-total {
+    border-top: 1px solid var(--k-hairline);
+    border-bottom: 3px double var(--k-text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+.fi-header-heading {
+    letter-spacing: -0.02em;
+}
+
+/* ── Ground, surfaces, hairlines (§3) ──────────────────────────────────── */
+.fi-body {
+    background-color: var(--k-ground);
+    color: var(--k-text);
+}
+
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-wi-chart > .fi-section {
+    background-color: var(--k-surface);
+    box-shadow: 0 0 0 1px var(--k-hairline);
+}
+
+.fi-dropdown-panel,
+.fi-modal-window {
+    box-shadow: var(--k-overlay-shadow), 0 0 0 1px var(--k-hairline);
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+}
+
+/* Sticky headers on long lists: the table scrolls inside its own container. */
+.fi-ta-content-ctn {
+    max-height: min(72vh, 960px);
+    overflow-y: auto;
+}
+
+.fi-ta-table > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--k-surface);
+    box-shadow: inset 0 -1px 0 var(--k-hairline);
+}
+
+.fi-ta-row {
+    transition: background-color 120ms ease-out;
+}
+
+/* ── Shell: committed dark slate sidebar in both modes ─────────────────── */
+.fi-sidebar,
+.fi-sidebar.fi-sidebar-open {
+    background-color: var(--k-shell);
+}
+
+@media (min-width: 64rem) {
+    .fi-sidebar {
+        background-color: var(--k-shell);
+    }
+}
+
+.fi-sidebar .fi-sidebar-header,
+:not(.fi-body-has-topbar) .fi-sidebar .fi-sidebar-header {
+    background-color: var(--k-shell);
+    box-shadow: none;
+}
+
+.fi-sidebar .fi-sidebar-header-controls::after {
+    border-color: rgb(255 255 255 / 0.08);
+}
+
+.fi-sidebar .fi-logo,
+.fi-sidebar .fi-sidebar-header .fi-icon-btn {
+    color: #FFFFFF;
+}
+
+.fi-sidebar .fi-sidebar-group-label {
+    color: var(--k-shell-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.fi-sidebar .fi-sidebar-group-btn .fi-icon,
+.fi-sidebar .fi-sidebar-item-btn > .fi-icon,
+.fi-sidebar .fi-sidebar-group-dropdown-trigger-btn .fi-icon {
+    color: var(--k-shell-muted);
+}
+
+.fi-sidebar .fi-sidebar-item-label {
+    color: var(--k-shell-text);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:focus-visible,
+.fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:hover {
+    background-color: var(--k-shell-hover);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: color-mix(in srgb, var(--kairos-brand) 22%, transparent);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: #FFFFFF;
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: var(--primary-300, #A5B8F8);
+}
+
+.fi-sidebar .fi-sidebar-item-grouped-border-part,
+.fi-sidebar .fi-sidebar-item-grouped-border-part-not-first,
+.fi-sidebar .fi-sidebar-item-grouped-border-part-not-last {
+    background-color: rgb(255 255 255 / 0.18);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-grouped-border-part {
+    background-color: var(--primary-300, #A5B8F8);
+}
+
+.fi-sidebar .fi-sidebar-database-notifications-btn,
+.fi-sidebar .fi-sidebar-footer {
+    color: var(--k-shell-text);
+}
+
+/* ── Module manager ────────────────────────────────────────────────────── */
+.kairos-module-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+}
+
+.kairos-module-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.kairos-module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 16px;
+}
+
+.kairos-module-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--k-surface);
+    box-shadow: 0 0 0 1px var(--k-hairline);
+    transition: box-shadow 150ms ease-out;
+}
+
+.kairos-module-card:hover {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--kairos-brand) 45%, var(--k-hairline));
+}
+
+.kairos-module-card[hidden] {
+    display: none;
+}
+
+.kairos-module-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.kairos-module-card-head h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--k-text);
+}
+
+.kairos-module-card.is-off .kairos-module-card-head h2 {
+    color: var(--k-muted);
+}
+
+.kairos-module-desc {
+    font-size: 0.875rem;
+    color: var(--k-text);
+}
+
+.kairos-module-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.kairos-module-impact {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--k-hairline);
+    font-size: 0.8125rem;
+    color: var(--k-muted);
+}
+
+/* ── UI studio / settings forms ────────────────────────────────────────── */
+.kairos-studio {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+}
+
+@media (min-width: 80rem) {
+    .kairos-studio {
+        grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+
+    .kairos-studio-preview {
+        position: sticky;
+        top: calc(var(--topbar-height, 4rem) + 16px);
+    }
+}
+
+.kairos-studio-form {
+    display: grid;
+    gap: 24px;
+}
+
+.kairos-form-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.kairos-studio-preview {
+    display: grid;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--k-surface);
+    box-shadow: 0 0 0 1px var(--k-hairline);
+    font-size: 0.875rem;
+}
+
+.kairos-preview-title {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.kairos-preview-swatches {
+    display: grid;
+    gap: 8px;
+}
+
+.kairos-preview-swatches > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.kairos-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--k-hairline);
+}
+
+.kairos-preview-sample {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.kairos-preview-button {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--preview-brand);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.kairos-preview-paid {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--preview-accent) 14%, transparent);
+    color: color-mix(in srgb, var(--preview-accent) 70%, var(--k-text));
+    font-weight: 500;
+}
+
+.kairos-preview-numbers {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.kairos-preview-numbers th,
+.kairos-preview-numbers td {
+    padding: 6px 0;
+    border-top: 1px solid var(--k-hairline);
+    text-align: start;
+    font-weight: 400;
+}
+
+.kairos-preview-numbers th {
+    color: var(--k-muted);
+    padding-inline-end: 8px;
+}
+
+.kairos-preview-numbers td {
+    text-align: end;
+}
