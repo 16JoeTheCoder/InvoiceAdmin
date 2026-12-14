@@ -51,6 +51,7 @@ class AdminPanelProvider extends PanelProvider
             ->profile(isSimple: false)
             // Two-factor sign-in with an authenticator app (TOTP) and recovery codes; required unless KAIROS_MFA_REQUIRED=false.
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: (bool) config('app.mfa_required', true))
+            ->multiFactorAuthenticationRequiredMiddlewareName(\App\Http\Middleware\RequireMfaUnlessAccessSso::class)
             ->spa()
             ->brandName('Kairos ERP')
             ->brandLogo(fn () => ($company = $this->company()) ? view('filament.hooks.brand-logo', ['company' => $company]) : null)
@@ -97,6 +98,7 @@ class AdminPanelProvider extends PanelProvider
                 StartSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
+                \App\Http\Middleware\SignInWithCloudflareAccess::class,
                 SignInTrustedDevice::class,
                 AuthenticateSession::class,
                 SetLocale::class,

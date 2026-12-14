@@ -80,3 +80,16 @@ Build choices:
 - Setup guide: an admin is sent to it once per session while company, tax, bank, numbering or branding is incomplete; every step is skippable; a banner keeps reminding (snooze per session). Non-admins only see "ask an admin".
 - Branding: logo PNG/JPG/WebP up to 2 MB, favicon PNG/WebP/ICO up to 512 KB. SVG uploads stay blocked (Phase 2 rule). Four starter marks (Gauge, Tread, Wheel hub, Ledger) are our own SVG files in public/branding/starters; the dashboard falls back to Gauge, PDFs show a starter mark only if one is chosen.
 - Composer here: phpstan's zip is refused by the proxy, so tests ran on a temporary composer file without larastan/phpstan (not committed).
+
+## 2026-12-14 Google sign-in through Cloudflare Access
+- Josef's Access app "erp" covered erp.kairosjakarta.com, which Hostinger doesn't serve. invoice.kairosjakarta.com was added as its first destination; the old hostname stays (harmless).
+- Replaced the "Everyone" policy on that app only with "ERP users" (Access group `erp-users`). The shared "Everyone" policy still exists and is still used by the separate "kairosjakarta admin" app; not touched.
+- Identity providers left as Josef set them (Google, One-time PIN, Cloudflare). Instant auth is his call.
+- SSO trusts only the signed `Cf-Access-Jwt-Assertion` header (RS256, kid from the team certs, AUD, issuer, exp/nbf/iat with 60 s leeway, type=app). The unsigned `Cf-Access-Authenticated-User-Email` header is never read. Certs cached 1 h.
+- A Google sign-in skips the ERP password and required 2FA set-up (Google + Access is the gate). Password sessions keep both. Trusted devices are unchanged and run after the SSO step.
+- A valid token whose email isn't an active user gets a 403 "not allowed" page; never auto-created. If the Access identity changes under an SSO session, the old session ends first.
+- Signing out while behind Access redirects to /cdn-cgi/access/logout, so a shared PC goes back to Google.
+- Allow list = active users, written as a full replace of the group on every user add/email change/(de)activate/delete (idempotent, self-healing). Never sends an empty list. Status (last OK time or error) is stored on company_settings and shown on the Users page.
+- New Settings > Users page (Super Admin only): name, email (lower-cased), one role, active, optional password. Users added there are Google-only by default (random unusable password). An admin can't deactivate, delete or change the role of themselves.
+- `active` column on users: a deactivated user fails canAccessPanel at once and loses trusted devices.
+- Public landing page, robots/llms.txt and /api are now behind Access too (whole host gated). API clients would need an Access service token; the API module is off.

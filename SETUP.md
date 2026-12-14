@@ -28,3 +28,11 @@ No SSH? Add a one-off hPanel cron job: `/bin/bash /home/<user>/domains/invoice.k
 - Two-factor sign-in is required: the first visit to /admin asks you to scan a QR code with an authenticator app and save the recovery codes.
 - Modules start on Essentials; switch more on in Settings > Modules.
 - API and MCP for AI assistants: switch on the "API & AI access" module, then create a key under API keys. MCP endpoint: `POST /api/v1/mcp` with `Authorization: Bearer <key>`.
+
+## Google sign-in (Cloudflare Access)
+- The whole `invoice` host sits behind a Cloudflare Access application (Zero Trust > Access > Applications). Its policy allows one Access group, `erp-users`.
+- The ERP verifies Cloudflare's signed `Cf-Access-Jwt-Assertion` token (RS256 against `https://<team>/cdn-cgi/access/certs`, AUD tag, issuer, expiry). A valid token for an active ERP user signs straight in, with no ERP password or 2FA. A valid token for anyone else gets a "not allowed" page; nobody is auto-created. No token (someone reaching the server directly) means the normal password + 2FA login.
+- Settings > Users is the allow list: adding, deactivating or deleting a user rewrites the `erp-users` group through the Cloudflare API (after the save commits, 3 HTTP retries). The page shows sync status and a "Sync with Google sign-in" button; `php artisan kairos:users --sync` does the same from the server.
+- Server `.env`: `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` (turn on the sign-in) and `CF_ACCESS_ACCOUNT_ID`, `CF_ACCESS_GROUP_ID`, `CF_ACCESS_API_TOKEN` (turn on the sync). The token needs only "Access: Groups Write" for the account.
+- Google-only admin: `php artisan kairos:create-admin someone@example.com --name="Name" --google` (random unusable password, no prompt).
+- Deploy agent: SSH/cron deploys run on the server and don't pass through Access. Checking pages from outside now needs a Cloudflare Access service token or a signed-in browser.
