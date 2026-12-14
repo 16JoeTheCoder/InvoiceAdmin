@@ -19,6 +19,7 @@ class P2InterfaceTest extends TestCase
     {
         $user = $this->admin();
         app(\App\Contracts\ModuleRegistryInterface::class)->applyPreset('full');
+        $this->withSession(['onboarding.prompted' => true]);
         $urls = $this->urls();
         $this->assertGreaterThan(30, count($urls));
 
@@ -48,7 +49,7 @@ class P2InterfaceTest extends TestCase
 
         $user->refresh();
         $this->assertSame(['harbour', 'id'], [$user->theme, $user->locale]);
-        $this->get('/admin')->assertOk()->assertSee('data-kairos-theme="harbour"', false)->assertSee('Manrope');
+        $this->withSession(['onboarding.prompted' => true])->get('/admin')->assertOk()->assertSee('data-kairos-theme="harbour"', false)->assertSee('Manrope');
     }
 
     public function test_every_theme_has_full_light_and_dark_tokens(): void

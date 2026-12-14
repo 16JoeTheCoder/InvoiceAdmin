@@ -455,7 +455,7 @@ class KairosErpSmokeTest extends TestCase
             $this->assertGreaterThanOrEqual(0, $product->stockLevels->min('qty_on_hand') ?? 0, $product->sku);
         }
 
-        $this->actingAs($admin);
+        $this->actingAs($admin)->withSession(['onboarding.prompted' => true]);
         $this->get('/admin')->assertOk();
         $panel = Filament::getPanel('admin');
         $checked = 0;

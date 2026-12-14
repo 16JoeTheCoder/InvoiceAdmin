@@ -10,7 +10,10 @@ use App\Models\Product;
 use App\Support\MoneyMath;
 use Illuminate\Support\Str;
 use App\Services\InvoiceService;
-use App\Support\DocumentNumber;
+use App\Support\InvoiceNumber;
+use Filament\Notifications\Notification;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Carbon;
 
@@ -70,11 +73,21 @@ class CreateInvoice extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        if (Invoice::query()->where('invoice_number', $data['invoice_number'])->exists()) {
-            $data['invoice_number'] = DocumentNumber::next('invoice', Carbon::parse($data['issue_date']));
+        return $data + ['status' => 'draft', 'created_by' => auth()->id()];
+    }
+
+    /** If someone saved the same number a moment earlier, take the next free one and say so. */
+    protected function handleRecordCreation(array $data): Model
+    {
+        $requested = $data['invoice_number'];
+        $record = InvoiceNumber::claim($requested, Carbon::parse($data['issue_date']), function (string $number) use ($data) {
+            return DB::transaction(fn () => parent::handleRecordCreation(['invoice_number' => $number] + $data));
+        });
+        if ($record->invoice_number !== $requested) {
+            Notification::make()->title(__('Number :a was just taken, so this invoice is :b.', ['a' => $requested, 'b' => $record->invoice_number]))->warning()->send();
         }
 
-        return $data + ['status' => 'draft', 'created_by' => auth()->id()];
+        return $record;
     }
 
     protected function afterCreate(): void

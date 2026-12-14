@@ -162,18 +162,18 @@ class S7StudioTest extends TestCase
         $this->actingAs($this->superAdmin());
 
         Livewire::test(UiStudioPage::class)
-            ->set('data.patterns.invoice', 'INV/{YYYY}/{MM}')
+            ->set('data.patterns.quotation', 'INV/{YYYY}/{MM}')
             ->call('save')
-            ->assertHasErrors(['data.patterns.invoice']);
+            ->assertHasErrors(['data.patterns.quotation']);
 
         Livewire::test(UiStudioPage::class)
-            ->set('data.patterns.invoice', 'FAK/{YY}{MM}/{00000}')
+            ->set('data.patterns.quotation', 'FAK/{YY}{MM}/{00000}')
             ->set('data.brand_primary_hex', '#1d4ed8')
             ->call('save')
             ->assertHasNoErrors();
 
         $ui = UiPreference::current();
-        $this->assertSame('FAK/{YY}{MM}/{00000}', $ui->doc_numbering_patterns_json['invoice']);
+        $this->assertSame('FAK/{YY}{MM}/{00000}', $ui->doc_numbering_patterns_json['quotation']);
         $this->assertSame('#1D4ED8', $ui->brand_primary_hex);
     }
 
@@ -191,7 +191,7 @@ class S7StudioTest extends TestCase
         ]);
         $invoice->items()->create(['product_id' => $product->id, 'qty' => 4, 'unit_price' => '2500000.00']);
 
-        $this->actingAs($user)->get('/admin')->assertOk();
+        $this->actingAs($user)->withSession(['onboarding.prompted' => true])->get('/admin')->assertOk();
 
         Livewire::test(KpiOverviewWidget::class)->assertOk()->assertSee('data-gsap="kpi"', false)->assertSee('Rp 11.100.000');
         Livewire::test(RevenueCogsChartWidget::class)->assertOk();

@@ -36,6 +36,9 @@ final class DocumentNumber
 
     public static function next(string $docType, ?CarbonInterface $date = null): string
     {
+        if ($docType === 'invoice') {
+            return InvoiceNumber::preview($date); // continuous counter from Company settings
+        }
         [, $table, $column] = self::TYPES[$docType];
         $date ??= now();
         $pattern = self::pattern($docType);

@@ -15,7 +15,9 @@ use App\Models\PriceListItem;
 use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\Warehouse;
-use App\Support\DocumentNumber;
+use App\Support\InvoiceNumber;
+use App\Models\Invoice;
+use Filament\Forms\Components\Hidden;
 use App\Support\MoneyMath;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
@@ -47,9 +49,15 @@ class InvoiceForm
                 ->schema([
                     TextInput::make('invoice_number')
                         ->label('Invoice no.')
-                        ->default(fn () => DocumentNumber::next('invoice'))
+                        ->default(fn () => InvoiceNumber::preview(today()))
                         ->required()->maxLength(50)->unique(ignoreRecord: true)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(fn (Set $set) => $set('number_auto', false))
+                        ->hint(fn (Get $get, ?Invoice $record) => implode(' ', InvoiceNumber::warnings($get('invoice_number'), $get('issue_date'), $record?->getKey())) ?: null)
+                        ->hintColor('warning')
+                        ->hintIcon(fn (Get $get, ?Invoice $record) => InvoiceNumber::warnings($get('invoice_number'), $get('issue_date'), $record?->getKey()) ? Heroicon::OutlinedExclamationTriangle : null)
                         ->extraFieldWrapperAttributes(['class' => 'kairos-code']),
+                    Hidden::make('number_auto')->default(true)->dehydrated(false),
                     Select::make('customer_id')
                         ->label('Customer')
                         ->relationship('customer', 'name')
@@ -78,10 +86,14 @@ class InvoiceForm
                         ->live(),
                     DatePicker::make('issue_date')
                         ->label('Issue date')
-                        ->default(now())
+                        ->default(fn () => today())
                         ->required()
                         ->live()
-                        ->afterStateUpdated(function ($state, Get $get, Set $set) {
+                        ->afterStateUpdated(function ($state, Get $get, Set $set, ?Invoice $record) {
+                            // A number the user didn't type follows the date (month tokens like VI change with it).
+                            if (! $record && $get('number_auto') && filled($state)) {
+                                $set('invoice_number', InvoiceNumber::preview(Carbon::parse($state)));
+                            }
                             $customer = $get('customer_id') ? Customer::query()->find($get('customer_id')) : null;
                             if ($customer) {
                                 $set('due_date', self::dueDate($state, $customer));

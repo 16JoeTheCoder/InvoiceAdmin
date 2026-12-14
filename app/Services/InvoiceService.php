@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\InvoiceNumber;
 use App\Contracts\JournalEngineInterface;
 use App\Contracts\ModuleRegistryInterface;
 use App\Contracts\StockLedgerInterface;
@@ -234,7 +235,6 @@ class InvoiceService
                 'cogs_total', 'nsfp_status', 'nsfp_number', 'created_by',
             ]);
             $copy->fill([
-                'invoice_number' => DocumentNumber::next('invoice', $issue),
                 'status' => InvoiceStatus::Draft,
                 'issue_date' => $issue->toDateString(),
                 'due_date' => $issue->copy()->addDays((int) $invoice->customer->payment_terms_days)->toDateString(),
@@ -242,7 +242,8 @@ class InvoiceService
                 'cogs_total' => '0.00',
                 'nsfp_status' => 'unexported',
                 'created_by' => auth()->id(),
-            ])->save();
+            ]);
+            InvoiceNumber::claim(null, $issue, fn (string $number) => $copy->forceFill(['invoice_number' => $number])->save());
 
             foreach ($invoice->items as $item) {
                 $copy->items()->create($item->only(['product_id', 'batch_id', 'description', 'qty', 'unit_price', 'discount']));

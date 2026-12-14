@@ -3,7 +3,7 @@
 @php
     $style = $ui->pdf_template_style ?? 'executive_minimal';
     $brand = $ui->brand_primary_hex ?? '#2F5BEA';
-    $logo = \App\Support\Pdf::assetPath($company->logo_path);
+    $logo = $company->pdfLogoPath();
     $stamp = \App\Support\Pdf::assetPath($ui->pdf_stamp_path);
     $signature = \App\Support\Pdf::assetPath($ui->pdf_signature_path);
     $compact = $style === 'compact_b2b';

@@ -12,6 +12,8 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Support\TrustedDevices;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -27,6 +29,21 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function canAccessPanel(Panel $panel): bool
     {
         return true;
+    }
+
+    public function trustedDevices(): HasMany
+    {
+        return $this->hasMany(TrustedDevice::class);
+    }
+
+    protected static function booted(): void
+    {
+        // A new password or a reset/changed authenticator removes every trusted device.
+        static::updated(function (User $user): void {
+            if ($user->wasChanged(['password', 'app_authentication_secret'])) {
+                TrustedDevices::revokeAll($user);
+            }
+        });
     }
 
     /** @return array<string, string> */

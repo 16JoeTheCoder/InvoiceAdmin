@@ -21,6 +21,7 @@ use App\Models\SalesOrder;
 use App\Models\SalesRep;
 use App\Models\Warehouse;
 use App\Support\DocumentNumber;
+use App\Support\InvoiceNumber;
 use App\Support\MoneyMath as M;
 use App\Support\Pdf;
 use Carbon\Carbon;
@@ -119,8 +120,8 @@ class CommercialFlowService
             ])->all();
             $totals = $this->tax->calculateInvoiceTotals($lines, $trx);
 
-            $invoice = Invoice::create([
-                'invoice_number' => DocumentNumber::next('invoice', $issue),
+            $invoice = InvoiceNumber::claim(null, $issue, fn (string $number) => Invoice::create([
+                'invoice_number' => $number,
                 'customer_id' => $so->customer_id,
                 'warehouse_id' => $warehouseId,
                 'sales_rep_id' => $so->sales_rep_id ?? $so->customer->sales_rep_id,
@@ -138,7 +139,7 @@ class CommercialFlowService
                 'grand_total' => $totals['grand_total'],
                 'notes' => $so->notes,
                 'created_by' => auth()->id(),
-            ]);
+            ]));
 
             foreach ($so->items->values() as $i => $item) {
                 $line = $totals['lines'][$i];

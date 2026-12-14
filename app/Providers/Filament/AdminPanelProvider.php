@@ -27,6 +27,9 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 use App\Http\Controllers\PaletteController;
 use App\Http\Controllers\PrivateFileController;
 use App\Http\Middleware\NoIndex;
+use App\Http\Middleware\OnboardingPrompt;
+use App\Http\Middleware\SignInTrustedDevice;
+use App\Models\CompanySetting;
 use Illuminate\Support\Facades\Route;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use App\Http\Middleware\SetLocale;
@@ -44,12 +47,15 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(\App\Filament\Auth\Login::class)
             ->profile(isSimple: false)
             // Two-factor sign-in with an authenticator app (TOTP) and recovery codes; required unless KAIROS_MFA_REQUIRED=false.
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: (bool) config('app.mfa_required', true))
             ->spa()
             ->brandName('Kairos ERP')
+            ->brandLogo(fn () => ($company = $this->company()) ? view('filament.hooks.brand-logo', ['company' => $company]) : null)
+            ->brandLogoHeight('2rem')
+            ->favicon(fn () => $this->company()?->faviconUrl())
             ->font('IBM Plex Sans')
             ->colors(fn (): array => ThemeCatalog::filamentColors())
             ->darkMode()
@@ -63,6 +69,7 @@ class AdminPanelProvider extends PanelProvider
                 $group => NavigationGroup::make(fn (): string => ($this->ui()?->navigation_labels_json[$group] ?? null) ?: __($group))
                     ->collapsible(),
             ])->all())
+            ->renderHook(PanelsRenderHook::CONTENT_START, fn (): string => view('filament.hooks.onboarding-banner')->render())
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('filament.hooks.brand-tokens')->render())
             ->globalSearch(false) // Ctrl+K opens the command palette instead
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => view('filament.hooks.palette-trigger')->render().view('filament.hooks.preferences')->render())
@@ -70,6 +77,11 @@ class AdminPanelProvider extends PanelProvider
             ->authenticatedRoutes(function (): void {
                 Route::get('palette', PaletteController::class)->middleware('throttle:120,1')->name('palette');
                 Route::get('files/{type}/{id}', PrivateFileController::class)->whereNumber('id')->name('file');
+                Route::get('onboarding/snooze', function () {
+                    session()->put('onboarding.snoozed', true);
+
+                    return redirect()->back(fallback: filament()->getUrl());
+                })->name('onboarding.snooze');
             })
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -85,6 +97,7 @@ class AdminPanelProvider extends PanelProvider
                 StartSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
+                SignInTrustedDevice::class,
                 AuthenticateSession::class,
                 SetLocale::class,
                 SubstituteBindings::class,
@@ -94,7 +107,18 @@ class AdminPanelProvider extends PanelProvider
             ->persistentMiddleware([SetLocale::class])
             ->authMiddleware([
                 Authenticate::class,
+                OnboardingPrompt::class,
             ]);
+    }
+
+    /** Company settings, or null while the DB is not migrated yet. */
+    protected function company(): ?CompanySetting
+    {
+        try {
+            return Schema::hasTable('company_settings') ? CompanySetting::current() : null;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /** UI preferences, or null while the DB is not migrated yet (fresh install / build step). */
