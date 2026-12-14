@@ -28,6 +28,11 @@ use Filament\Tables\Columns\Column;
 use Filament\Tables\Filters\BaseFilter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
+use App\Support\TrustedDevices;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Event;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -60,5 +65,13 @@ class AppServiceProvider extends ServiceProvider
         Column::configureUsing($translate);
         BaseFilter::configureUsing($translate);
         Action::configureUsing($translate);
+
+        // After signing out on a trusted device, show the normal sign-in for 12 hours instead of signing straight back in.
+        Event::listen(Logout::class, function (): void {
+            if (request()->cookie(TrustedDevices::COOKIE)) {
+                Cookie::queue(TrustedDevices::SKIP_COOKIE, '1', 12 * 60, null, null, request()->isSecure() ?: null, true, false, 'lax');
+            }
+        });
+        Event::listen(Login::class, fn () => Cookie::queue(Cookie::forget(TrustedDevices::SKIP_COOKIE)));
     }
 }

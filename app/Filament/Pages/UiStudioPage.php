@@ -129,7 +129,7 @@ class UiStudioPage extends Page implements HasSchemas
                 Section::make('Document numbering')
                     ->description('Tokens: {YYYY} {YY} {MM} {DD} and a run of zeros for the counter, e.g. {0000}. Leave blank to keep the default.')
                     ->columns(2)
-                    ->schema(collect(DocumentNumber::TYPES)->map(
+                    ->schema(collect(DocumentNumber::TYPES)->except('invoice')->map(
                         fn (array $type, string $key) => TextInput::make("patterns.{$key}")
                             ->label(Str::headline($key))
                             ->placeholder($type[0])

@@ -1,5 +1,6 @@
 @php
-    $logo = \App\Support\Pdf::assetPath($company->logo_path);
+    $logo = $company->pdfLogoPath();
+    $isMark = $logo && str_ends_with($logo, '.svg');
     $meta = $b['meta'] ?? ['date', 'number'];
     $labels = ['date' => '', 'number' => 'No: ', 'terms' => 'Terms: ', 'due_date' => 'Due: ', 'trx_code' => 'Kode: '];
     $values = ['date' => $mode === 'sj' ? $doc['sj_date'] : $doc['date'], 'number' => $mode === 'sj' ? $doc['sj_number'] : $doc['number'], 'terms' => $doc['terms'], 'due_date' => $doc['due_date'], 'trx_code' => $doc['trx_code']];
@@ -8,12 +9,13 @@
 <table style="margin-bottom: {{ $compact ? 4 : 8 }}pt">
     <tr>
         <td style="width:60%">
-            @if ($logo)
+            @if ($logo && ! $isMark)
                 <img src="{{ $logo }}" style="max-height: {{ $compact ? 22 : 42 }}pt"><br>
             @else
+                @if ($isMark)<img src="{{ $logo }}" style="height: {{ $compact ? 14 : 22 }}pt; width: {{ $compact ? 14 : 22 }}pt; margin-bottom: 2pt"><br>@endif
                 <div style="font-weight:bold; font-size: {{ $compact ? 11 : 15 }}pt; color: {{ $s['accent'] }}">{{ $compact ? $company->name : mb_strtoupper($company->name) }}</div>
             @endif
-            @if (filled($b['tagline'] ?? null) && ! $logo)
+            @if (filled($b['tagline'] ?? null) && (! $logo || $isMark))
                 <div style="font-size:7pt; letter-spacing:3pt; color: {{ $s['accent'] }}">{{ $b['tagline'] }}</div>
             @endif
             @if ($b['show_contacts'] ?? false)

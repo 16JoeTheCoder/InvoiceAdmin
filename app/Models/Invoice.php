@@ -16,6 +16,16 @@ class Invoice extends Model
 
     protected $guarded = ['id'];
 
+    protected static function booted(): void
+    {
+        // A saved number that fits the pattern moves the counter past it (typed numbers teach the sequence).
+        static::saved(function (Invoice $invoice): void {
+            if (($invoice->wasRecentlyCreated || $invoice->wasChanged(['invoice_number', 'issue_date'])) && $invoice->issue_date) {
+                \App\Support\InvoiceNumber::advance($invoice->invoice_number, $invoice->issue_date);
+            }
+        });
+    }
+
     public function balanceDue(): string
     {
         return \App\Support\MoneyMath::sub($this->grand_total, $this->paid_amount);

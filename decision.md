@@ -67,3 +67,16 @@ Build choices:
 - Browser screenshot audit could not run: the cloud blocks the Chromium download. UI was checked in code and by Livewire/HTTP tests instead.
 - Cloudflare proxy is on (Phase 3 thread), so TrustProxies trusts Cloudflare's published ranges only (`config/trustedproxy.php`), never '*'. Refresh the list from Cloudflare's /ips API if it changes.
 - Hostinger manual backups aren't on this plan, so the deploy backup is the ERP's own SQL dump in `storage/app/backups` (outside public_html), verified (complete file, users and migrations tables, user rows) before migrating.
+
+## 2026-12-14 Trusted devices, setup guide, invoice numbering, branding
+- Trusted device = a random 64-char token in an httpOnly, Secure, SameSite=Lax cookie (`kairos_td`), stored as a SHA-256 hash, valid 90 days. Not IP-based: an office IP changes and is shared by everyone behind the router. Last IP is only logged.
+- A device can only be trusted after a full sign-in with two-factor (password + authenticator), from the login box or Settings > Trusted devices.
+- On a trusted device, these pages still ask for the password (valid 15 min): profile, two-factor setup, trusted devices, modules, backups, API keys, users, roles. Company settings and the setup guide do not, so the office PC can finish setup.
+- Changing the password or the authenticator removes every trusted device. Logging out leaves the device trusted but sets a 12-hour skip cookie so the next visit shows the login page (otherwise logout would bounce straight back in).
+- Invoice number default pattern `{MR}-T-{N}` (e.g. VI-T-1127), taken from Josef's Kairos PDF. "T" is copied as-is; its meaning is assumed, change the pattern in Company settings if needed. Counter is continuous (no monthly reset) by default; yearly or monthly reset is an option.
+- The counter is a stored "next number". Saving an invoice whose number fits the pattern moves the counter past it, so typing a number on the invoice page teaches the sequence. Numbers already used are skipped.
+- Duplicates stay blocked (unique index). Gaps, off-pattern numbers and a later date with a lower number only warn.
+- Concurrency: the number is claimed at save time with up to 5 retries on a unique-key clash, and the counter advances with one atomic UPDATE. If the number shown in the form was taken meanwhile, the invoice saves with the next free one and the user is told.
+- Setup guide: an admin is sent to it once per session while company, tax, bank, numbering or branding is incomplete; every step is skippable; a banner keeps reminding (snooze per session). Non-admins only see "ask an admin".
+- Branding: logo PNG/JPG/WebP up to 2 MB, favicon PNG/WebP/ICO up to 512 KB. SVG uploads stay blocked (Phase 2 rule). Four starter marks (Gauge, Tread, Wheel hub, Ledger) are our own SVG files in public/branding/starters; the dashboard falls back to Gauge, PDFs show a starter mark only if one is chosen.
+- Composer here: phpstan's zip is refused by the proxy, so tests ran on a temporary composer file without larastan/phpstan (not committed).

@@ -11,7 +11,7 @@ admin@ / finance@ / warehouse@ / sales@kairosjakarta.com, password `password`.
 
 **Checks**: `php artisan test` → 82 passed. `npm run build` OK. phpstan not run (GitHub blocked in build VM); run `vendor/bin/phpstan analyse` once.
 
-**Placeholders to replace**: company NPWP/NITKU, address, logo, bank details (Company page); real users; real Kumho SKUs/prices; Coretax XML is generated locally only (upload to DJP by hand); KlikBCA import reads the CSV you download, no bank API.
+**Placeholders to replace**: company NPWP/NITKU, address, logo, bank details, invoice numbering (the setup guide at /admin/setup-guide walks an admin through them); real users; real Kumho SKUs/prices; Coretax XML is generated locally only (upload to DJP by hand); KlikBCA import reads the CSV you download, no bank API.
 
 **Deploy**: `docs/HOSTINGER_DEPLOY.md`. Env template: `.env.hostinger.example`. Cron: `schedule:run` every minute.
 
