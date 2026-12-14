@@ -31,27 +31,23 @@ class InvoiceService
         protected ModuleRegistryInterface $modules,
     ) {}
 
-    /** Recompute per-line tax fields and header totals from the items, then save. */
+    /** Recompute per-line discounts, tax fields and header totals through the PricingEngine, then save. */
     public function recalculate(Invoice $invoice): Invoice
     {
         $invoice->load(['customer', 'items.product']);
-        $customerTaxable = (bool) $invoice->customer->is_taxable;
-        $trxCode = $invoice->trx_code ?? TrxCode::from(CompanySetting::current()->default_trx_code ?: '04');
+        $company = CompanySetting::current();
+        $priced = $this->price($invoice);
+        $trxCode = $invoice->trx_code ?? TrxCode::from($company->default_trx_code ?: '04');
 
-        $totals = $this->tax->calculateInvoiceTotals(
-            $invoice->items->map(fn (InvoiceItem $item) => [
-                'qty' => (int) $item->qty,
-                'unit_price' => (string) $item->unit_price,
-                'discount' => (string) ($item->discount ?? '0'),
-                'taxable' => $customerTaxable && (bool) $item->product->is_taxable,
-            ])->all(),
-            $trxCode,
-        );
-
-        DB::transaction(function () use ($invoice, $totals, $trxCode) {
+        DB::transaction(function () use ($invoice, $priced, $trxCode) {
             foreach ($invoice->items->values() as $i => $item) {
-                $line = $totals['lines'][$i];
+                $line = $priced['lines'][$i];
                 $item->update([
+                    'unit_price' => $line['unit_price'],
+                    'entered_unit_price' => $invoice->price_includes_tax ? $line['entered_unit_price'] : null,
+                    'line_discount' => $line['line_discount'],
+                    'invoice_discount_share' => $line['invoice_discount_share'],
+                    'discount' => $line['discount'],
                     'tax_base' => $line['tax_base'],
                     'other_tax_base' => $line['other_tax_base'],
                     'vat_amount' => $line['vat_amount'],
@@ -61,17 +57,51 @@ class InvoiceService
 
             $invoice->update([
                 'trx_code' => $trxCode,
-                'subtotal' => $totals['subtotal'],
-                'discount_total' => $totals['discount_total'],
-                'dpp_tax_base' => $totals['dpp_tax_base'],
-                'other_tax_base' => $totals['other_tax_base'],
-                'vat_rate' => $totals['vat_rate'],
-                'vat_amount' => $totals['vat_amount'],
-                'grand_total' => $totals['grand_total'],
+                'subtotal' => $priced['subtotal'],
+                'discount_total' => $priced['discount_total'],
+                'dpp_tax_base' => $priced['dpp_tax_base'],
+                'other_tax_base' => $priced['other_tax_base'],
+                'vat_rate' => $priced['vat_rate'],
+                'vat_amount' => $priced['vat_amount'],
+                'rounding_adjustment' => $priced['rounding_adjustment'],
+                'grand_total' => $priced['grand_total'],
+                'warnings_json' => $priced['warnings'] ?: null,
             ]);
         });
 
         return $invoice;
+    }
+
+    /** Run the PricingEngine for a saved invoice without writing anything. */
+    public function price(Invoice $invoice): array
+    {
+        $invoice->loadMissing(['customer', 'items.product']);
+        $company = CompanySetting::current();
+        $customerTaxable = (bool) ($invoice->customer->is_taxable ?? true);
+
+        $priced = app(PricingEngine::class)->price(
+            $invoice->items->values()->map(fn (InvoiceItem $item) => [
+                'qty' => (int) $item->qty,
+                'unit_price' => (string) ($invoice->price_includes_tax ? ($item->entered_unit_price ?? $item->unit_price) : $item->unit_price),
+                'discount_percent' => $item->discount_percent,
+                'line_discount' => (string) ($item->line_discount ?? $item->discount ?? '0'),
+                'taxable' => $customerTaxable && (bool) ($item->product->is_taxable ?? true),
+                'cost' => $item->product?->buy_price_wac > 0 ? (string) $item->product->buy_price_wac : null,
+            ])->all(),
+            [
+                'trx_code' => $invoice->trx_code ?? TrxCode::from($company->default_trx_code ?: '04'),
+                'invoice_discount_type' => $invoice->invoice_discount_type,
+                'invoice_discount_value' => $invoice->invoice_discount_value,
+                'target_total' => $invoice->target_total,
+                'price_includes_tax' => (bool) $invoice->price_includes_tax,
+                'rounding_step' => $company->rounding_step,
+                'rounding_mode' => $company->rounding_mode,
+                'max_discount_percent' => $company->max_discount_percent,
+            ],
+        );
+        $priced['warnings'] = [...$priced['warnings'], ...app(InvoiceAdvisor::class)->contextWarnings($invoice, $priced['grand_total'])];
+
+        return $priced;
     }
 
     public function finalize(Invoice $invoice, bool $allowNegative = false, bool $overrideCreditLimit = false): Invoice
@@ -101,7 +131,11 @@ class InvoiceService
 
             app(StockLedgerInterface::class)->deductForInvoice($invoice, $allowNegative);
             $invoice->refresh();
-            $invoice->update(['status' => InvoiceStatus::Sent, 'finalized_at' => now()]);
+            $invoice->update([
+                'status' => InvoiceStatus::Sent,
+                'finalized_at' => now(),
+                'template_snapshot_json' => app(DocumentTemplateLibrary::class)->forInvoice($invoice)->snapshot(),
+            ]);
             app(JournalEngineInterface::class)->postFromInvoice($invoice);
         });
 

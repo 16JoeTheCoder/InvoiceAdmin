@@ -32,3 +32,26 @@
 - 2026-12-13: Cloudflare A record invoice -> 145.79.14.23 (DNS only, so Hostinger issues SSL). AI visibility: Organization JSON-LD graph, Content-Signal (ai-train=no), sitemap lastmod, Link header to llms.txt. No MCP card / WebMCP / markdown variant: private ERP, not worth it.
 
 - 2026-12-14: First admin via one-time web link (SSH sign-in failed for Josef). Token hash only in storage/app/private, 24h expiry, burns after one use or once any Super Admin exists, throttled, HTTPS-only, noindex. `kairos:admin-setup-link --revoke` kills it.
+
+## 2026-12-14 Phase 2 build plan (final)
+Scope from Josef's messages (Dec 14). AKT Indonesia replication is a later phase.
+1. Lego modules: new `essentials` preset (Products, Customers, Invoices, Payments, Surat jalan, Coretax e-Faktur). Module store shows icon, what each module adds and needs; switching one on pulls its dependencies, switching off takes its dependants with it. New modules: Document templates and API access.
+2. Themes: Kairos Steel (default), Ledger, Harbour, Asphalt, Mono, each light + dark, tokens from the approved artifact. Per-user choice, admin sets the default.
+3. ID/EN: per-user locale, top-bar switch. Filament's own Indonesian strings + `lang/id.json` for ours. Accounting terms stay as used in Indonesia (DPP Nilai Lain, Faktur, Surat Jalan). Printed documents never follow the interface language; their labels come from the template.
+4. Ctrl+K: full-screen command palette (opaque glass, dimmed page) with a parser for invoice numbers, tyre sizes, customers, amounts, statuses and "new invoice <customer> 2x <product> <final price>".
+5. Invoice engine (one PricingEngine used by the form, the PDF and the books):
+   - line discount as % or Rp; invoice discount as % or Rp, allocated to lines (Faktur needs per-line discounts);
+   - final price: type the payable amount, the discount moves (Josef's call), list price stays;
+   - prices that include PPN; codes 01/04/08;
+   - rounding only on the commercial total, booked to Pendapatan/Beban Lain, never on DPP or PPN;
+   - warnings, not blocks: below cost, discount over limit, credit limit, stock short, NPWP missing, final price out of reach.
+6. Document templates: block builder with ready examples (Kairos, Classic + terbilang, Minimal, Compact) and an .xlsx importer. A finalised invoice keeps a snapshot of its template.
+7. Print pack: one A4 PDF per job = invoice, invoice copy, surat jalan + copy (two-up on one sheet). COPY/LUNAS/BATAL marks follow status.
+8. API keys + read-only MCP endpoint for AI tools: hashed tokens, scoped, rate-limited, logged.
+
+Defaults for the plan's open questions: the copy's discount 783,784 was a typo (590,090 is right); titip jual waits for his accountant; Kairos template keeps comma thousands; surat jalan two-up per A4.
+
+Build choices:
+- Composer needs `--prefer-source` here because GitHub zip downloads are blocked by the proxy.
+- Grand-total rounding step defaults to Rp0.01 (no rounding) so existing invoices don't change; a typed final price always lands exactly.
+- The essentials preset is applied once at deploy (`php artisan kairos:modules essentials`), not by a migration, so tests and existing data aren't touched by schema changes.

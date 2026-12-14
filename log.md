@@ -17,3 +17,4 @@
 - 2026-12-13: Live at https://invoice.kairosjakarta.com (SSL active). Agent-readiness 62 -> 73. Filament CSS served brotli (706KB -> 63KB) with 1y cache. PageSpeed API over daily quota, not run.
 
 - 2026-12-14: Added /setup/{token} one-time admin page + kairos:admin-setup-link. Branch restarted from main after PR #3 merged.
+- 2026-12-14: Phase 2 build started on claude/project-thread-g0i56q (includes PR #4). Plan in decision.md.

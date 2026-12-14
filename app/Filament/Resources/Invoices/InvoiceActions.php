@@ -33,6 +33,7 @@ class InvoiceActions
             self::finalize(),
             self::recordPayment(),
             self::suratJalan(),
+            self::printPack(),
             self::pdf(),
             self::kwitansi(),
             self::whatsapp(),
@@ -160,16 +161,27 @@ class InvoiceActions
             });
     }
 
+    /** One A4 PDF: invoice, copy, surat jalan + copy. */
+    public static function printPack(): Action
+    {
+        return Action::make('printPack')
+            ->label('Print pack (one PDF)')
+            ->icon(Heroicon::OutlinedPrinter)
+            ->color('gray')
+            ->url(fn (Invoice $record) => route('kairos.invoices.print', $record))
+            ->openUrlInNewTab();
+    }
+
     public static function pdf(): Action
     {
         return Action::make('pdf')
             ->label('Invoice PDF')
             ->icon(Heroicon::OutlinedDocumentArrowDown)
-            ->action(fn (Invoice $record) => Pdf::download(
-                'pdf.invoice',
-                ['invoice' => $record->load(self::PDF_RELATIONS)],
-                Pdf::filename($record->invoice_number, 'Invoice'),
-            ));
+            ->action(function (Invoice $record) {
+                $bytes = app(\App\Services\DocumentRenderer::class)->invoicePack($record, ['invoice']);
+
+                return response()->streamDownload(fn () => print ($bytes), Pdf::filename($record->invoice_number, 'Invoice'), ['Content-Type' => 'application/pdf']);
+            });
     }
 
     public static function kwitansi(): Action

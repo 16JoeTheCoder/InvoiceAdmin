@@ -18,6 +18,7 @@ class ViewInvoice extends ViewRecord
         return [
             InvoiceActions::finalize(),
             InvoiceActions::recordPayment(),
+            InvoiceActions::printPack(),
             EditAction::make(),
             ActionGroup::make([
                 InvoiceActions::suratJalan(),

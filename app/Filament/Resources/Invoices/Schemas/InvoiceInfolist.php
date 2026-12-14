@@ -60,6 +60,12 @@ class InvoiceInfolist
                             ->state(fn (Invoice $record) => ucfirst(app(TerbilangService::class)->spell((string) $record->grand_total)))
                             ->extraAttributes(['style' => 'font-style: italic']),
                         TextEntry::make('notes')->placeholder('No notes'),
+                        TextEntry::make('warnings_json')
+                            ->label('Checks')
+                            ->visible(fn (Invoice $record) => filled($record->warnings_json))
+                            ->state(fn (Invoice $record) => collect($record->warnings_json ?? [])->pluck('message')->all())
+                            ->badge()
+                            ->color('warning'),
                     ]),
                 Section::make()
                     ->extraAttributes(['data-gsap' => 'stagger'])
@@ -73,6 +79,9 @@ class InvoiceInfolist
                         Money::entry('vat_amount')
                             ->label(fn (Invoice $record) => 'PPN '.rtrim(rtrim((string) $record->vat_rate, '0'), '.').'%')
                             ->inlineLabel(),
+                        Money::entry('rounding_adjustment', 'Rounding')
+                            ->inlineLabel()
+                            ->visible(fn (Invoice $record) => (float) $record->rounding_adjustment != 0.0),
                         Money::entry('grand_total', 'Grand Total')
                             ->inlineLabel()
                             ->weight('semibold')

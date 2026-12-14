@@ -44,6 +44,12 @@ class Invoice extends Model
             'paid_amount' => 'decimal:2',
             'cogs_total' => 'decimal:2',
             'custom_fields_json' => 'array',
+            'invoice_discount_value' => 'decimal:4',
+            'target_total' => 'decimal:2',
+            'price_includes_tax' => 'boolean',
+            'rounding_adjustment' => 'decimal:2',
+            'template_snapshot_json' => 'array',
+            'warnings_json' => 'array',
         ];
     }
 
@@ -69,6 +75,12 @@ class Invoice extends Model
     public function salesOrder(): BelongsTo
     {
         return $this->belongsTo(SalesOrder::class);
+    }
+
+    /** @return BelongsTo<DocumentTemplate, $this> */
+    public function documentTemplate(): BelongsTo
+    {
+        return $this->belongsTo(DocumentTemplate::class);
     }
 
     /** @return HasMany<InvoiceItem, $this> */
