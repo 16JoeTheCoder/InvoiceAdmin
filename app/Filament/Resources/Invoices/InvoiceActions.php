@@ -33,6 +33,7 @@ class InvoiceActions
             self::finalize(),
             self::recordPayment(),
             self::suratJalan(),
+            self::printPack(),
             self::pdf(),
             self::kwitansi(),
             self::whatsapp(),
@@ -50,12 +51,12 @@ class InvoiceActions
             ->visible(fn (Invoice $record) => $record->status === InvoiceStatus::Draft)
             ->requiresConfirmation()
             ->modalHeading(fn (Invoice $record) => "Finalize {$record->invoice_number}?")
-            ->modalDescription('Stock is deducted from the invoice warehouse, the sale is posted and the invoice becomes read-only.')
-            ->modalSubmitActionLabel('Finalize')
+            ->modalDescription(__('Stock is deducted from the invoice warehouse, the sale is posted and the invoice becomes read-only.'))
+            ->modalSubmitActionLabel(__('Finalize'))
             ->schema([
                 Toggle::make('allow_negative')
                     ->label('Allow negative stock')
-                    ->helperText('Ship before the goods are booked in. Super Admin only.')
+                    ->helperText(__('Ship before the goods are booked in. Super Admin only.'))
                     ->visible(fn () => self::userHasRole('Super Admin')),
                 Toggle::make('override_credit_limit')
                     ->label('Override credit limit')
@@ -143,7 +144,7 @@ class InvoiceActions
                 TextInput::make('vehicle_plate')->label('Vehicle plate'),
                 Textarea::make('notes')->rows(2),
             ])
-            ->modalSubmitActionLabel('Create & print')
+            ->modalSubmitActionLabel(__('Create & print'))
             ->action(function (array $data, Invoice $record) {
                 try {
                     $note = app(InvoiceService::class)->createDeliveryNote($record, $data);
@@ -160,16 +161,27 @@ class InvoiceActions
             });
     }
 
+    /** One A4 PDF: invoice, copy, surat jalan + copy. */
+    public static function printPack(): Action
+    {
+        return Action::make('printPack')
+            ->label('Print pack (one PDF)')
+            ->icon(Heroicon::OutlinedPrinter)
+            ->color('gray')
+            ->url(fn (Invoice $record) => route('kairos.invoices.print', $record))
+            ->openUrlInNewTab();
+    }
+
     public static function pdf(): Action
     {
         return Action::make('pdf')
             ->label('Invoice PDF')
             ->icon(Heroicon::OutlinedDocumentArrowDown)
-            ->action(fn (Invoice $record) => Pdf::download(
-                'pdf.invoice',
-                ['invoice' => $record->load(self::PDF_RELATIONS)],
-                Pdf::filename($record->invoice_number, 'Invoice'),
-            ));
+            ->action(function (Invoice $record) {
+                $bytes = app(\App\Services\DocumentRenderer::class)->invoicePack($record, ['invoice']);
+
+                return response()->streamDownload(fn () => print ($bytes), Pdf::filename($record->invoice_number, 'Invoice'), ['Content-Type' => 'application/pdf']);
+            });
     }
 
     public static function kwitansi(): Action
@@ -200,7 +212,7 @@ class InvoiceActions
             ->label('Duplicate')
             ->icon(Heroicon::OutlinedDocumentDuplicate)
             ->requiresConfirmation()
-            ->modalDescription('Creates a new draft dated today with the same lines.')
+            ->modalDescription(__('Creates a new draft dated today with the same lines.'))
             ->action(function (Invoice $record, Component $livewire) {
                 $copy = app(InvoiceService::class)->duplicate($record);
                 Notification::make()->title("Draft {$copy->invoice_number} created")->success()->send();
@@ -217,7 +229,7 @@ class InvoiceActions
             ->visible(fn (Invoice $record) => $record->status !== InvoiceStatus::Void && MoneyMath::isZero($record->paid_amount))
             ->requiresConfirmation()
             ->modalHeading(fn (Invoice $record) => "Void {$record->invoice_number}?")
-            ->modalDescription('Finalized stock is returned to the warehouse and the posting is reversed. This cannot be undone.')
+            ->modalDescription(__('Finalized stock is returned to the warehouse and the posting is reversed. This cannot be undone.'))
             ->schema([Textarea::make('reason')->required()->rows(2)])
             ->action(function (array $data, Invoice $record) {
                 try {

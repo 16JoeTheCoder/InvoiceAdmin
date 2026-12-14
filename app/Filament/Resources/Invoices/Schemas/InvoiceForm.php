@@ -5,9 +5,11 @@ namespace App\Filament\Resources\Invoices\Schemas;
 use App\Contracts\CustomFieldRendererInterface;
 use App\Contracts\ModuleRegistryInterface;
 use App\Contracts\StockLedgerInterface;
-use App\Contracts\TaxCalculatorInterface;
 use App\Enums\TrxCode;
 use App\Models\CompanySetting;
+use App\Models\DocumentTemplate;
+use App\Services\InvoiceAdvisor;
+use App\Services\PricingEngine;
 use App\Models\Customer;
 use App\Models\PriceListItem;
 use App\Models\Product;
@@ -20,6 +22,9 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
+use Filament\Support\Icons\Heroicon;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Html;
 use Filament\Schemas\Components\Section;
@@ -103,6 +108,15 @@ class InvoiceForm
                         ->defaultItems(1)
                         ->reorderable(false)
                         ->addActionLabel('Add line')
+                        ->mutateRelationshipDataBeforeFillUsing(function (array $data) {
+                            if (filled($data['entered_unit_price'] ?? null)) {
+                                $data['unit_price'] = $data['entered_unit_price'];
+                            }
+
+                            return $data;
+                        })
+                        ->mutateRelationshipDataBeforeSaveUsing(fn (array $data) => ['entered_unit_price' => null, 'line_discount' => $data['line_discount'] ?? 0] + $data)
+                        ->mutateRelationshipDataBeforeCreateUsing(fn (array $data) => ['entered_unit_price' => null, 'line_discount' => $data['line_discount'] ?? 0, 'discount' => 0, 'tax_base' => 0, 'other_tax_base' => 0, 'vat_amount' => 0, 'line_total' => 0] + $data)
                         ->columns(12)
                         ->schema([
                             Select::make('product_id')
@@ -123,7 +137,7 @@ class InvoiceForm
                                 ->columnSpan(5),
                             Select::make('batch_id')
                                 ->label('DOT batch')
-                                ->placeholder('Oldest first')
+                                ->placeholder(__('Oldest first'))
                                 ->options(fn (Get $get) => self::batchOptions($get('product_id'), $get('../../warehouse_id')))
                                 ->visible(fn () => $modules->isEnabled('dot_batch_tracking'))
                                 ->native(false)
@@ -133,20 +147,62 @@ class InvoiceForm
                                 ->live(debounce: 400)
                                 ->columnSpan(1),
                             TextInput::make('unit_price')
-                                ->label('Unit price')
+                                ->label(fn (Get $get) => $get('../../price_includes_tax') ? 'Price incl. PPN' : 'Unit price')
                                 ->numeric()->minValue(0)->required()->prefix('Rp')
                                 ->live(debounce: 400)
                                 ->columnSpan(2),
-                            TextInput::make('discount')
-                                ->label('Diskon')
-                                ->numeric()->minValue(0)->default(0)->prefix('Rp')
+                            TextInput::make('discount_percent')
+                                ->label('Disc %')
+                                ->numeric()->minValue(0)->maxValue(100)->suffix('%')
                                 ->live(debounce: 400)
-                                ->columnSpan(2),
+                                ->afterStateUpdated(fn ($state, Set $set) => filled($state) ? $set('line_discount', null) : null)
+                                ->columnSpan(1),
+                            TextInput::make('line_discount')
+                                ->label('Disc Rp')
+                                ->numeric()->minValue(0)->prefix('Rp')
+                                ->live(debounce: 400)
+                                ->disabled(fn (Get $get) => filled($get('discount_percent')))
+                                ->dehydrated()
+                                ->columnSpan(1),
                         ]),
                 ]),
 
+            Section::make('Price & print')
+                ->icon(Heroicon::OutlinedCalculator)
+                ->description('Type the price the customer pays and the discount follows. The list price stays as it is.')
+                ->columns(4)
+                ->schema([
+                    ToggleButtons::make('invoice_discount_type')
+                        ->label('Invoice discount')
+                        ->options(['percent' => '%', 'amount' => 'Rp'])
+                        ->inline()->grouped()->live(),
+                    TextInput::make('invoice_discount_value')
+                        ->label('Discount')
+                        ->numeric()->minValue(0)
+                        ->prefix(fn (Get $get) => $get('invoice_discount_type') === 'amount' ? 'Rp' : null)
+                        ->suffix(fn (Get $get) => $get('invoice_discount_type') === 'percent' ? '%' : null)
+                        ->disabled(fn (Get $get) => blank($get('invoice_discount_type')) || filled($get('target_total')))
+                        ->dehydrated()
+                        ->live(debounce: 400),
+                    TextInput::make('target_total')
+                        ->label('Final price (payable)')
+                        ->helperText(__('Optional. Overrides the invoice discount.'))
+                        ->numeric()->minValue(0)->prefix('Rp')
+                        ->live(debounce: 500),
+                    Toggle::make('price_includes_tax')
+                        ->label('Prices include PPN')
+                        ->inline(false)
+                        ->live(),
+                    Select::make('document_template_id')
+                        ->label('Print template')
+                        ->options(fn () => DocumentTemplate::query()->where('type', 'invoice')->orderByDesc('is_default')->pluck('name', 'id'))
+                        ->placeholder(__('Default template'))
+                        ->native(false)
+                        ->columnSpan(2),
+                ]),
+
             Grid::make(2)->schema([
-                Textarea::make('notes')->rows(4),
+                Textarea::make('notes')->rows(4)->helperText(__('Prints under Notes, one bullet per line.')),
                 Html::make(fn (Get $get) => self::totalsHtml($get)),
             ]),
 
@@ -177,7 +233,7 @@ class InvoiceForm
         return MoneyMath::round($customer?->type === 'b2c' ? $product->sell_price_b2c : $product->sell_price_b2b);
     }
 
-    private static function dueDate(mixed $issueDate, Customer $customer): string
+    public static function dueDate(mixed $issueDate, Customer $customer): string
     {
         return Carbon::parse($issueDate ?: today())->addDays((int) $customer->payment_terms_days)->toDateString();
     }
@@ -211,40 +267,64 @@ class InvoiceForm
 
     private static function totalsHtml(Get $get): HtmlString
     {
-        $items = collect($get('items') ?? [])->filter(fn ($i) => filled($i['product_id'] ?? null));
+        $items = collect($get('items') ?? [])->filter(fn ($i) => filled($i['product_id'] ?? null))->values();
         $customer = $get('customer_id') ? Customer::query()->find($get('customer_id')) : null;
         $customerTaxable = $customer?->is_taxable ?? true;
-        $productTaxable = Product::query()->whereIn('id', $items->pluck('product_id')->all())->pluck('is_taxable', 'id');
-        $num = fn ($v) => is_numeric($v) ? (string) $v : '0';
+        $products = Product::query()->whereIn('id', $items->pluck('product_id')->all())->get(['id', 'is_taxable', 'buy_price_wac'])->keyBy('id');
+        $num = fn ($v) => is_numeric($v) ? (string) $v : null;
+        $company = CompanySetting::current();
+        $code = $get('trx_code') instanceof TrxCode ? $get('trx_code') : (TrxCode::tryFrom((string) $get('trx_code')) ?? TrxCode::Standard);
 
-        $totals = app(TaxCalculatorInterface::class)->calculateInvoiceTotals(
+        $p = app(PricingEngine::class)->price(
             $items->map(fn ($i) => [
-                'qty' => (int) $num($i['qty'] ?? 0),
-                'unit_price' => $num($i['unit_price'] ?? 0),
-                'discount' => $num($i['discount'] ?? 0),
-                'taxable' => $customerTaxable && (bool) ($productTaxable[$i['product_id']] ?? true),
-            ])->values()->all(),
-            $get('trx_code') ?: TrxCode::Standard->value,
+                'qty' => (int) ($num($i['qty'] ?? 0) ?? 0),
+                'unit_price' => $num($i['unit_price'] ?? 0) ?? '0',
+                'discount_percent' => $num($i['discount_percent'] ?? null),
+                'line_discount' => $num($i['line_discount'] ?? null),
+                'taxable' => $customerTaxable && (bool) ($products[$i['product_id']]->is_taxable ?? true),
+                'cost' => ($products[$i['product_id']]->buy_price_wac ?? 0) > 0 ? (string) $products[$i['product_id']]->buy_price_wac : null,
+            ])->all(),
+            [
+                'trx_code' => $code,
+                'invoice_discount_type' => $get('invoice_discount_type') ?: null,
+                'invoice_discount_value' => $num($get('invoice_discount_value')),
+                'target_total' => $num($get('target_total')),
+                'price_includes_tax' => (bool) $get('price_includes_tax'),
+                'rounding_step' => $company->rounding_step,
+                'rounding_mode' => $company->rounding_mode,
+                'max_discount_percent' => $company->max_discount_percent,
+            ],
         );
+        $warnings = [...$p['warnings'], ...app(InvoiceAdvisor::class)->check(
+            $customer, $get('warehouse_id'),
+            $items->map(fn ($i) => ['product_id' => $i['product_id'], 'qty' => (int) ($i['qty'] ?? 0)])->all(),
+            $p['grand_total'], $code,
+        )];
 
-        $isFull = ($get('trx_code') instanceof TrxCode ? $get('trx_code')->value : $get('trx_code')) === TrxCode::Full->value;
         $rows = [
-            ['Subtotal', $totals['subtotal']],
-            ['Diskon', MoneyMath::neg($totals['discount_total'])],
-            ['DPP', $totals['dpp_tax_base']],
-            [$isFull ? 'DPP (full base)' : 'DPP Nilai Lain 11/12', $totals['other_tax_base']],
-            ['PPN '.rtrim(rtrim($totals['vat_rate'], '0'), '.').'%', $totals['vat_amount']],
+            ['Subtotal', $p['subtotal']],
+            ['Discount'.(MoneyMath::isZero($p['discount_total']) ? '' : ' ('.rtrim(rtrim($p['discount_percent'], '0'), '.').'%)'), MoneyMath::neg($p['discount_total'])],
+            ['DPP', $p['dpp_tax_base']],
+            [$code === TrxCode::Full ? 'DPP (full base)' : 'DPP Nilai Lain 11/12', $p['other_tax_base']],
+            ['PPN '.rtrim(rtrim($p['vat_rate'], '0'), '.').'%', $p['vat_amount']],
         ];
+        if (! MoneyMath::isZero($p['rounding_adjustment'])) {
+            $rows[] = ['Rounding', $p['rounding_adjustment']];
+        }
 
         $cell = 'padding:6px 0;';
-        $html = '<table style="width:100%;max-width:26rem;margin-left:auto;border-collapse:collapse;font-size:0.875rem">';
+        $html = '<div class="kairos-totals">';
+        foreach ($warnings as $w) {
+            $html .= '<div class="kairos-chip kairos-chip--'.e($w['level']).'">'.e($w['message']).'</div>';
+        }
+        $html .= '<table style="width:100%;max-width:26rem;margin-left:auto;border-collapse:collapse;font-size:0.875rem">';
         foreach ($rows as [$label, $value]) {
             $html .= '<tr><td style="'.$cell.'color:var(--k-muted)">'.e($label).'</td>'
-                .'<td class="kairos-num" style="'.$cell.'text-align:right">'.e(MoneyMath::idr($value)).'</td></tr>';
+                .'<td class="kairos-num" style="'.$cell.'text-align:right">'.e(MoneyMath::idr($value, ! MoneyMath::eq(MoneyMath::round($value, 0), $value))).'</td></tr>';
         }
         $html .= '<tr class="kairos-ledger-total"><td style="'.$cell.'font-weight:600">Grand Total</td>'
-            .'<td class="kairos-num" style="'.$cell.'text-align:right;font-weight:600;font-size:1rem">'.e(MoneyMath::idr($totals['grand_total'])).'</td></tr>';
+            .'<td class="kairos-num" style="'.$cell.'text-align:right;font-weight:600;font-size:1.125rem">'.e(MoneyMath::idr($p['grand_total'], ! MoneyMath::eq(MoneyMath::round($p['grand_total'], 0), $p['grand_total']))).'</td></tr>';
 
-        return new HtmlString($html.'</table>');
+        return new HtmlString($html.'</table></div>');
     }
 }

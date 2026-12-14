@@ -65,7 +65,7 @@ class ProductsTable
                 EditAction::make(),
             ])
             ->emptyStateHeading(new HtmlString('<span data-gsap="split">No products in the catalog yet</span>'))
-            ->emptyStateDescription('Add your first SKU, or import a spreadsheet of the Kumho range.')
+            ->emptyStateDescription(__('Add your first SKU, or import a spreadsheet of the Kumho range.'))
             ->emptyStateIcon(Heroicon::OutlinedCube)
             ->emptyStateActions([
                 Action::make('createFirst')->label('Create first product')->url(fn () => ProductResource::getUrl('create'))->icon(Heroicon::OutlinedPlus),

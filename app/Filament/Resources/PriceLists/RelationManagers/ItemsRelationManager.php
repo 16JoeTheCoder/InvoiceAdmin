@@ -63,7 +63,7 @@ class ItemsRelationManager extends RelationManager
             ->headerActions([CreateAction::make()->label('Add price')])
             ->recordActions([EditAction::make(), DeleteAction::make()])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])])
-            ->emptyStateHeading('No prices on this list')
-            ->emptyStateDescription('Use "Fill from B2B price" above, or add products one by one.');
+            ->emptyStateHeading(__('No prices on this list'))
+            ->emptyStateDescription(__('Use "Fill from B2B price" above, or add products one by one.'));
     }
 }

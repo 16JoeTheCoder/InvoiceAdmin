@@ -44,6 +44,10 @@ class ChartOfAccountsSeeder extends Seeder
 
     public const BEBAN_LAIN_LAIN = '6-1900';
 
+    public const PENDAPATAN_LAIN = '8-1000';
+
+    public const BEBAN_LAIN = '9-1000';
+
     /** code => [name, type, subtype] */
     public const ACCOUNTS = [
         '1-1100' => ['Kas', 'asset', 'cash'],

@@ -19,14 +19,14 @@ final class PriceListActions
         return Action::make('fillFromB2b')
             ->label('Fill from B2B price')
             ->icon(Heroicon::OutlinedCalculator)
-            ->modalHeading('Fill from B2B price minus default discount %')
+            ->modalHeading(__('Fill from B2B price minus default discount %'))
             ->modalDescription(fn (PriceList $record) => "Each active product is priced at its B2B sell price minus {$record->default_discount_pct}%.")
             ->schema([
-                Select::make('brand')->placeholder('All brands')
+                Select::make('brand')->placeholder(__('All brands'))
                     ->options(fn () => Product::query()->whereNotNull('brand')->distinct()->orderBy('brand')->pluck('brand', 'brand')),
                 Toggle::make('overwrite')->label('Overwrite prices already on this list')->default(false),
             ])
-            ->modalSubmitActionLabel('Fill prices')
+            ->modalSubmitActionLabel(__('Fill prices'))
             ->action(function (PriceList $record, array $data) {
                 $count = app(CommercialFlowService::class)->fillPriceListFromB2b($record, (bool) $data['overwrite'], $data['brand'] ?? null);
                 Notification::make()->title("{$count} prices written to {$record->name}")->success()->send();

@@ -44,7 +44,7 @@ class SalesRepForm
                         ->visible(fn (Get $get) => $get('commission_type') !== 'tiered'),
                     Repeater::make('commission_tiers_json')
                         ->label('Tiers')
-                        ->helperText('The rep\'s paid DPP this month (including the invoice being accrued) picks the highest tier it reaches.')
+                        ->helperText(__('The rep\'s paid DPP this month (including the invoice being accrued) picks the highest tier it reaches.'))
                         ->table([
                             TableColumn::make('From month-to-date DPP')->markAsRequired(),
                             TableColumn::make('Rate')->markAsRequired(),

@@ -18,8 +18,8 @@ class ProductBatchInfolist
                 TextEntry::make('product.sku')->label('SKU')->fontFamily(FontFamily::Mono),
                 TextEntry::make('product.name')->label('Product'),
                 TextEntry::make('warehouse.name')->label('Warehouse'),
-                TextEntry::make('dot_code')->label('DOT code')->fontFamily(FontFamily::Mono)->placeholder('—'),
-                TextEntry::make('mfg_date')->label('Manufactured')->date('d M Y')->placeholder('Unknown'),
+                TextEntry::make('dot_code')->label('DOT code')->fontFamily(FontFamily::Mono)->placeholder(__('—')),
+                TextEntry::make('mfg_date')->label('Manufactured')->date('d M Y')->placeholder(__('Unknown')),
                 TextEntry::make('age')
                     ->label('Age')
                     ->state(fn (ProductBatch $record) => ProductBatchResource::ageMonths($record->mfg_date))

@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/filament/admin/theme.css',
                 'resources/js/kairos-motion.js',
+                'resources/js/kairos-palette.js',
             ],
             refresh: true,
         }),

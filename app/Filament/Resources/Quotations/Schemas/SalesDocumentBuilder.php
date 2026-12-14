@@ -47,7 +47,7 @@ final class SalesDocumentBuilder
                         ->label('Ship from')
                         ->relationship('warehouse', 'name', fn ($query) => $query->where('active', true))
                         ->preload()
-                        ->helperText('Leave empty to use the default warehouse.'),
+                        ->helperText(__('Leave empty to use the default warehouse.')),
                     ...$headerFields,
                     Select::make('trx_code')
                         ->label('Transaction code')

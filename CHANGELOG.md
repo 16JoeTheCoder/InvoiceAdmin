@@ -1,5 +1,15 @@
 # Release Notes
 
+## Kairos ERP Phase 2 (2026-12-14)
+- Invoice engine: line and invoice discounts, type the final payable price and the discount moves, PPN codes 01/04/08, configurable rounding booked outside DPP/PPN, smart warnings.
+- Document templates: block builder, ready examples, .xlsx importer; one combined A4 PDF per print job (invoice, copy, surat jalan, copy).
+- Five themes (Steel, Ledger, Harbour, Asphalt, Mono), light and dark; ID/EN interface toggle.
+- Lego module store with Essentials / Minimal / Full presets.
+- Ctrl+K full-screen command palette with EN/ID smart parsing.
+- API keys, read-only REST API and MCP endpoint for AI assistants.
+- Security: private receipts, no SVG uploads, required two-factor sign-in, backup before every deploy migration.
+
+
 ## [Unreleased](https://github.com/laravel/laravel/compare/v13.10.1...13.x)
 
 ## [v13.10.1](https://github.com/laravel/laravel/compare/v13.10.0...v13.10.1) - 2026-08-25

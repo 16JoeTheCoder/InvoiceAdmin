@@ -16,6 +16,10 @@ class InvoiceItem extends Model
         return [
             'unit_price' => 'decimal:2',
             'discount' => 'decimal:2',
+            'entered_unit_price' => 'decimal:2',
+            'discount_percent' => 'decimal:4',
+            'line_discount' => 'decimal:2',
+            'invoice_discount_share' => 'decimal:2',
             'tax_base' => 'decimal:2',
             'other_tax_base' => 'decimal:2',
             'vat_amount' => 'decimal:2',

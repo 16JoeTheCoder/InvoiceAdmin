@@ -28,10 +28,10 @@ class PurchaseOrderInfolist
                         TextEntry::make('supplier.name')->label('Supplier'),
                         TextEntry::make('warehouse.name')->label('Receive into'),
                         TextEntry::make('order_date')->date('d M Y'),
-                        TextEntry::make('expected_date')->date('d M Y')->placeholder('-'),
-                        TextEntry::make('received_at')->dateTime('d M Y H:i')->placeholder('Not received'),
+                        TextEntry::make('expected_date')->date('d M Y')->placeholder(__('-')),
+                        TextEntry::make('received_at')->dateTime('d M Y H:i')->placeholder(__('Not received')),
                         IconEntry::make('is_import')->label('Import')->boolean(),
-                        TextEntry::make('notes')->placeholder('-')->columnSpanFull(),
+                        TextEntry::make('notes')->placeholder(__('-'))->columnSpanFull(),
                     ]),
                 Section::make('Lines')
                     ->columnSpanFull()
@@ -51,7 +51,7 @@ class PurchaseOrderInfolist
                             ->schema([
                                 TextEntry::make('product.sku')->fontFamily(FontFamily::Mono),
                                 TextEntry::make('product.name'),
-                                TextEntry::make('dot_code')->fontFamily(FontFamily::Mono)->placeholder('-'),
+                                TextEntry::make('dot_code')->fontFamily(FontFamily::Mono)->placeholder(__('-')),
                                 TextEntry::make('qty')->alignEnd()->extraAttributes(['class' => 'kairos-num']),
                                 TextEntry::make('qty_received')->alignEnd()->extraAttributes(['class' => 'kairos-num']),
                                 Money::entry('unit_price')->alignEnd(),
@@ -73,7 +73,7 @@ class PurchaseOrderInfolist
                             ])
                             ->schema([
                                 TextEntry::make('type'),
-                                TextEntry::make('description')->placeholder('-'),
+                                TextEntry::make('description')->placeholder(__('-')),
                                 TextEntry::make('allocation_method')->formatStateUsing(fn (string $state) => ucfirst($state)),
                                 Money::entry('amount')->alignEnd(),
                             ]),

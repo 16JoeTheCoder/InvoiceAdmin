@@ -38,13 +38,13 @@ class ProductBatchesTable
                     ->label('DOT')
                     ->fontFamily(FontFamily::Mono)
                     ->searchable()
-                    ->placeholder('—'),
+                    ->placeholder(__('—')),
                 TextColumn::make('mfg_week')
                     ->label('Mfg week')
                     ->state(fn (ProductBatch $record) => $record->mfg_week && $record->mfg_year
                         ? sprintf('W%02d / %d', $record->mfg_week, $record->mfg_year)
                         : null)
-                    ->placeholder('—')
+                    ->placeholder(__('—'))
                     ->extraAttributes(['class' => 'kairos-num']),
                 TextColumn::make('age')
                     ->label('Age')
@@ -94,8 +94,8 @@ class ProductBatchesTable
             ->recordActions([
                 ViewAction::make(),
             ])
-            ->emptyStateHeading('No DOT batches yet')
-            ->emptyStateDescription('Batches are created when a purchase order line with a DOT code is received.')
+            ->emptyStateHeading(__('No DOT batches yet'))
+            ->emptyStateDescription(__('Batches are created when a purchase order line with a DOT code is received.'))
             ->emptyStateActions([
                 Action::make('purchaseOrders')
                     ->label('Receive a purchase order')

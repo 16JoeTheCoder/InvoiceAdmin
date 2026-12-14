@@ -25,7 +25,7 @@ class SuppliersTable
                 TextColumn::make('code')->fontFamily(FontFamily::Mono)->searchable()->sortable(),
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('country')->sortable(),
-                TextColumn::make('npwp_16')->label('NPWP')->fontFamily(FontFamily::Mono)->searchable()->placeholder('-')->toggleable(),
+                TextColumn::make('npwp_16')->label('NPWP')->fontFamily(FontFamily::Mono)->searchable()->placeholder(__('-'))->toggleable(),
                 TextColumn::make('email')->label('Email address')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('phone')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('currency'),
@@ -41,7 +41,7 @@ class SuppliersTable
                 EditAction::make(),
             ])
             ->emptyStateHeading(new HtmlString('<span data-gsap="split">No suppliers yet</span>'))
-            ->emptyStateDescription('Add Kumho and your local vendors before raising a purchase order.')
+            ->emptyStateDescription(__('Add Kumho and your local vendors before raising a purchase order.'))
             ->emptyStateActions([
                 Action::make('createFirst')->label('Create first supplier')->url(fn () => SupplierResource::getUrl('create'))->icon(Heroicon::OutlinedPlus),
             ]);

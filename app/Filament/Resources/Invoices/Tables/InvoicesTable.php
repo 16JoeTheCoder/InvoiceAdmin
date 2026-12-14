@@ -51,8 +51,8 @@ class InvoicesTable
                     ...InvoiceActions::all(),
                 ]),
             ])
-            ->emptyStateHeading('No invoices here')
-            ->emptyStateDescription('Draft an invoice, then finalize it to deduct stock and open the receivable.')
+            ->emptyStateHeading(__('No invoices here'))
+            ->emptyStateDescription(__('Draft an invoice, then finalize it to deduct stock and open the receivable.'))
             ->emptyStateActions([CreateAction::make()->label('Create first invoice')]);
     }
 }

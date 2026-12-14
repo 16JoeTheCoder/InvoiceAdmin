@@ -27,7 +27,7 @@ class CustomerForm
                     Select::make('type')
                         ->options(['b2b' => 'B2B (dealer, fleet, workshop)', 'b2c' => 'B2C (retail)'])
                         ->default('b2b')->required()->native(false),
-                    TextInput::make('phone')->tel()->helperText('Used for WhatsApp invoice sharing.'),
+                    TextInput::make('phone')->tel()->helperText(__('Used for WhatsApp invoice sharing.')),
                     TextInput::make('email')->email(),
                     Textarea::make('address')->rows(2)->columnSpanFull(),
                 ]),
@@ -59,7 +59,7 @@ class CustomerForm
                         ->extraFieldWrapperAttributes(['class' => 'kairos-code']),
                     TextInput::make('nitku_22')
                         ->label('NITKU (22 digits)')
-                        ->helperText('NPWP + 6-digit branch code, e.g. …000000 for head office.')
+                        ->helperText(__('NPWP + 6-digit branch code, e.g. …000000 for head office.'))
                         ->visible(fn (Get $get) => $get('id_type') === 'TIN')
                         ->required($needsTin)
                         ->regex('/^\d{22}$/')
@@ -76,7 +76,7 @@ class CustomerForm
                     TextInput::make('payment_terms_days')->label('Terms (days)')->numeric()->minValue(0)->default(30)->required(),
                     TextInput::make('credit_limit')
                         ->numeric()->minValue(0)->default(0)->prefix('Rp')
-                        ->helperText('0 = no limit'),
+                        ->helperText(__('0 = no limit')),
                     Select::make('price_list_id')
                         ->relationship('priceList', 'name')
                         ->visible(fn () => app(ModuleRegistryInterface::class)->isEnabled('price_lists'))

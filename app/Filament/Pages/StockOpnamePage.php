@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\DB;
 
 class StockOpnamePage extends Page implements HasSchemas
 {
+    use \App\Filament\Concerns\TranslatesPageLabels;
+
     use HasModuleToggle;
     use InteractsWithSchemas;
 
@@ -70,7 +72,7 @@ class StockOpnamePage extends Page implements HasSchemas
                 DatePicker::make('count_date')->label('Count date')->required()->maxDate(now()),
                 TextInput::make('search')
                     ->label('Find')
-                    ->placeholder('SKU, name or size')
+                    ->placeholder(__('SKU, name or size'))
                     ->live(debounce: 400),
             ])
             ->statePath('data');
@@ -131,7 +133,7 @@ class StockOpnamePage extends Page implements HasSchemas
                 ->label('Commit adjustments')
                 ->icon(Heroicon::OutlinedCheckBadge)
                 ->requiresConfirmation()
-                ->modalDescription('Posts one adjustment movement per counted line that differs from the system quantity.')
+                ->modalDescription(__('Posts one adjustment movement per counted line that differs from the system quantity.'))
                 ->action(fn () => $this->commit()),
         ];
     }

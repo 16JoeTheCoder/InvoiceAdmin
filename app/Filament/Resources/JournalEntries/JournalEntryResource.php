@@ -38,6 +38,8 @@ use Illuminate\Support\HtmlString;
 
 class JournalEntryResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'double_entry_gl';
@@ -119,9 +121,9 @@ class JournalEntryResource extends Resource
                 TextEntry::make('status')->badge()->color(fn (string $state) => $state === 'reversed' ? 'warning' : 'success'),
                 TextEntry::make('source_type')->label('Source')
                     ->formatStateUsing(fn (?string $state, JournalEntry $record) => $state ? class_basename($state).' #'.$record->source_id : 'Manual')
-                    ->placeholder('Manual'),
+                    ->placeholder(__('Manual')),
                 TextEntry::make('description')->columnSpan(3),
-                TextEntry::make('reversalOf.number')->label('Reverses')->placeholder('—'),
+                TextEntry::make('reversalOf.number')->label('Reverses')->placeholder(__('—')),
             ]),
             RepeatableEntry::make('lines')
                 ->table([
@@ -132,7 +134,7 @@ class JournalEntryResource extends Resource
                 ])
                 ->schema([
                     TextEntry::make('account.name')->formatStateUsing(fn ($state, $record) => "{$record->account->code} · {$state}"),
-                    TextEntry::make('memo')->placeholder('—'),
+                    TextEntry::make('memo')->placeholder(__('—')),
                     Money::entry('debit')->alignEnd(),
                     Money::entry('credit')->alignEnd(),
                 ])
@@ -155,7 +157,7 @@ class JournalEntryResource extends Resource
                 TextColumn::make('description')->label('Keterangan')->searchable()->limit(60)->wrap(),
                 TextColumn::make('source_type')->label('Source')
                     ->formatStateUsing(fn (?string $state) => $state ? class_basename($state) : 'Manual')
-                    ->placeholder('Manual')
+                    ->placeholder(__('Manual'))
                     ->badge()->color('gray'),
                 Money::column('total_debit', 'Amount'),
                 TextColumn::make('status')->badge()->color(fn (string $state) => $state === 'reversed' ? 'warning' : 'success'),
@@ -179,8 +181,8 @@ class JournalEntryResource extends Resource
                 ViewAction::make(),
                 self::reverseAction(),
             ])
-            ->emptyStateHeading('No journal entries yet')
-            ->emptyStateDescription('Entries post automatically from invoices, payments, receipts and expenses, or record an adjusting journal.');
+            ->emptyStateHeading(__('No journal entries yet'))
+            ->emptyStateDescription(__('Entries post automatically from invoices, payments, receipts and expenses, or record an adjusting journal.'));
     }
 
     public static function reverseAction(): Action
@@ -192,7 +194,7 @@ class JournalEntryResource extends Resource
             ->visible(fn (JournalEntry $record) => $record->status === 'posted' && $record->reversal_of_id === null)
             ->schema([TextInput::make('reason')->label('Reason')->maxLength(200)])
             ->requiresConfirmation()
-            ->modalDescription('Posts a mirror entry dated today with debits and credits swapped.')
+            ->modalDescription(__('Posts a mirror entry dated today with debits and credits swapped.'))
             ->action(function (array $data, JournalEntry $record) {
                 $reversal = app(JournalEngineService::class)->reverseEntry($record, $data['reason'] ?? null);
                 Notification::make()->title("Reversed by {$reversal->number}")->success()->send();

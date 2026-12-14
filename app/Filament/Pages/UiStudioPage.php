@@ -25,6 +25,8 @@ use Illuminate\Support\Str;
 /** @property-read Schema $form */
 class UiStudioPage extends Page implements HasSchemas
 {
+    use \App\Filament\Concerns\TranslatesPageLabels;
+
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->hasRole('Super Admin');
@@ -60,7 +62,7 @@ class UiStudioPage extends Page implements HasSchemas
         $ui = UiPreference::current();
         $this->form->fill([
             ...$ui->only([
-                'brand_primary_hex', 'brand_accent_hex', 'default_theme_mode', 'sidebar_layout',
+                'brand_primary_hex', 'brand_accent_hex', 'default_theme_mode', 'sidebar_layout', 'theme', 'locale',
                 'pdf_template_style', 'pdf_stamp_path', 'pdf_signature_path', 'pdf_footer_terms',
             ]),
             'navigation_labels_json' => $ui->navigation_labels_json ?? [],
@@ -80,8 +82,20 @@ class UiStudioPage extends Page implements HasSchemas
                     ->schema([
                         ColorPicker::make('brand_primary_hex')->label('Primary (actions, focus)')->hex()->required()->rules($hex)->live(),
                         ColorPicker::make('brand_accent_hex')->label('Accent (money in, paid)')->hex()->required()->rules($hex)->live(),
+                        Select::make('theme')
+                            ->label('Company theme')
+                            ->helperText(__('Used by everyone who has not picked their own theme.'))
+                            ->options(fn () => \App\Support\ThemeCatalog::options())
+                            ->native(false)
+                            ->required(),
+                        Select::make('locale')
+                            ->label('Company language')
+                            ->helperText(__('Everyone can still switch language for themselves.'))
+                            ->options(['en' => 'English', 'id' => 'Bahasa Indonesia'])
+                            ->native(false)
+                            ->required(),
                         Radio::make('default_theme_mode')
-                            ->label('Default theme')
+                            ->label('Light or dark')
                             ->options(['light' => 'Light', 'dark' => 'Dark', 'system' => 'Follow system'])
                             ->inline()
                             ->required(),
@@ -134,7 +148,7 @@ class UiStudioPage extends Page implements HasSchemas
 
         UiPreference::current()->update([
             ...collect($state)->only([
-                'brand_primary_hex', 'brand_accent_hex', 'default_theme_mode', 'sidebar_layout',
+                'brand_primary_hex', 'brand_accent_hex', 'default_theme_mode', 'sidebar_layout', 'theme', 'locale',
                 'pdf_template_style', 'pdf_stamp_path', 'pdf_signature_path', 'pdf_footer_terms',
             ])->all(),
             'brand_primary_hex' => strtoupper($state['brand_primary_hex']),

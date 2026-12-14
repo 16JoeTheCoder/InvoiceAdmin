@@ -28,6 +28,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AccountingStatementsPage extends Page implements HasSchemas
 {
+    use \App\Filament\Concerns\TranslatesPageLabels;
+
     use HasModuleToggle;
     use InteractsWithSchemas;
 

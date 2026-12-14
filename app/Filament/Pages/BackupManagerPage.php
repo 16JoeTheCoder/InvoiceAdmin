@@ -19,6 +19,8 @@ use UnitEnum;
 
 class BackupManagerPage extends Page implements HasTable
 {
+    use \App\Filament\Concerns\TranslatesPageLabels;
+
     use HasModuleToggle;
     use InteractsWithTable;
 
@@ -76,8 +78,8 @@ class BackupManagerPage extends Page implements HasTable
                         Notification::make()->title('Backup deleted')->success()->send();
                     }),
             ])
-            ->emptyStateHeading('No backups yet')
-            ->emptyStateDescription('Create a database dump before month-end closing or any bulk import.')
+            ->emptyStateHeading(__('No backups yet'))
+            ->emptyStateDescription(__('Create a database dump before month-end closing or any bulk import.'))
             ->emptyStateIcon(Heroicon::OutlinedCircleStack)
             ->emptyStateActions([$this->dumpAction()]);
     }

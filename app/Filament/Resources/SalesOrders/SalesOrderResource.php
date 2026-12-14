@@ -20,6 +20,8 @@ use UnitEnum;
 
 class SalesOrderResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'quotations_so';

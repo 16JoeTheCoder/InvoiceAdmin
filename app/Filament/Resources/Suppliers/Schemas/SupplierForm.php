@@ -20,7 +20,7 @@ class SupplierForm
                     ->columns(2)
                     ->schema([
                         TextInput::make('code')->required()->maxLength(32)->unique(ignoreRecord: true)
-                            ->placeholder('KUMHO-KR')->extraInputAttributes(['class' => 'font-mono']),
+                            ->placeholder(__('KUMHO-KR'))->extraInputAttributes(['class' => 'font-mono']),
                         TextInput::make('name')->required()->maxLength(255),
                         TextInput::make('country')->label('Country (ISO)')->required()->default('ID')->length(2)
                             ->live(onBlur: true)->dehydrateStateUsing(fn (?string $state) => strtoupper((string) $state)),

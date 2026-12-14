@@ -32,9 +32,9 @@ class StockTransferInfolist
                             TextEntry::make('fromWarehouse.name')->label('From'),
                             TextEntry::make('toWarehouse.name')->label('To'),
                             TextEntry::make('transfer_date')->label('Date')->date('d M Y'),
-                            TextEntry::make('shipped_at')->label('Shipped')->dateTime('d M Y H:i')->placeholder('—'),
-                            TextEntry::make('received_at')->label('Received')->dateTime('d M Y H:i')->placeholder('—'),
-                            TextEntry::make('notes')->placeholder('—'),
+                            TextEntry::make('shipped_at')->label('Shipped')->dateTime('d M Y H:i')->placeholder(__('—')),
+                            TextEntry::make('received_at')->label('Received')->dateTime('d M Y H:i')->placeholder(__('—')),
+                            TextEntry::make('notes')->placeholder(__('—')),
                         ]),
                     Section::make('Lines')
                         ->description('Velocity = days the destination stock lasts at its last-30-day invoiced rate.')
@@ -51,7 +51,7 @@ class StockTransferInfolist
                                 ->schema([
                                     TextEntry::make('product.sku')->fontFamily(FontFamily::Mono),
                                     TextEntry::make('product.name'),
-                                    TextEntry::make('batch.dot_code')->fontFamily(FontFamily::Mono)->placeholder('—'),
+                                    TextEntry::make('batch.dot_code')->fontFamily(FontFamily::Mono)->placeholder(__('—')),
                                     TextEntry::make('qty')->numeric()->alignEnd()->extraAttributes(['class' => 'kairos-num']),
                                     TextEntry::make('velocity')
                                         ->state(fn (StockTransferItem $record, $livewire) => StockTransferResource::daysOfStock(

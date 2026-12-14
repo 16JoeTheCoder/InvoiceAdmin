@@ -29,7 +29,7 @@ class PaymentsTable
                 TextColumn::make('invoice.customer.name')->label('Customer')->searchable()->visible($showInvoice),
                 Money::column('amount', 'Amount', summarize: true),
                 TextColumn::make('method')->formatStateUsing(fn (string $state) => self::METHODS[$state] ?? $state),
-                TextColumn::make('bank_ref')->label('Reference')->searchable()->limit(30)->placeholder('-'),
+                TextColumn::make('bank_ref')->label('Reference')->searchable()->limit(30)->placeholder(__('-')),
                 TextColumn::make('status')->badge()->color(fn (string $state) => $state === 'confirmed' ? 'success' : 'gray'),
             ])
             ->filters([
@@ -45,8 +45,8 @@ class PaymentsTable
                         Pdf::filename($record->invoice->invoice_number.'-'.$record->id, 'Kwitansi'),
                     )),
             ])
-            ->emptyStateHeading('No payments recorded')
-            ->emptyStateDescription('Payments appear here when you record them on an invoice or reconcile a KlikBCA mutation.')
+            ->emptyStateHeading(__('No payments recorded'))
+            ->emptyStateDescription(__('Payments appear here when you record them on an invoice or reconcile a KlikBCA mutation.'))
             ->emptyStateActions($showInvoice ? [CreateAction::make()->label('Record first payment')] : []);
     }
 }

@@ -28,7 +28,7 @@ class ReorderAlertsWidget extends TableWidget
             ->where('mfg_date', '<=', now()->subMonths(self::AGING_MONTHS)->toDateString());
 
         return $table
-            ->heading('Reorder & aging alerts')
+            ->heading(__('Reorder & aging alerts'))
             ->query(function () use ($onHand, $aging, $dot): Builder {
                 $query = Product::query()
                     ->select('products.*')
@@ -59,7 +59,7 @@ class ReorderAlertsWidget extends TableWidget
                     ->color(fn ($state) => $state > 0 ? 'warning' : null)
                     ->visible($dot),
             ])
-            ->emptyStateHeading('Stock is healthy')
+            ->emptyStateHeading(__('Stock is healthy'))
             ->emptyStateDescription('Products at or below their minimum'.($dot ? ' and DOT batches older than 18 months' : '').' appear here.')
             ->emptyStateActions([
                 Action::make('products')

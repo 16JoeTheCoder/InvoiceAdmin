@@ -58,8 +58,8 @@ class StockTransfersTable
                 ActionGroup::make(StockTransferResource::lifecycleActions()),
             ])
             ->recordUrl(fn (StockTransfer $record) => StockTransferResource::getUrl('view', ['record' => $record]))
-            ->emptyStateHeading('No stock transfers yet')
-            ->emptyStateDescription('Move tires between warehouses with a transfer slip that tracks stock in transit.')
+            ->emptyStateHeading(__('No stock transfers yet'))
+            ->emptyStateDescription(__('Move tires between warehouses with a transfer slip that tracks stock in transit.'))
             ->emptyStateActions([
                 CreateAction::make()->label('Create first transfer'),
             ]);

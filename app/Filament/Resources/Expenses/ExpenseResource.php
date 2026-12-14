@@ -42,10 +42,11 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class ExpenseResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'expenses_ap';
@@ -120,7 +121,7 @@ class ExpenseResource extends Resource
                     ->searchable()
                     ->preload()
                     ->live()
-                    ->helperText('Needed for Bukti Potong: NPWP is read from the supplier.'),
+                    ->helperText(__('Needed for Bukti Potong: NPWP is read from the supplier.')),
                 TextInput::make('payee_name')->label('Payee (if not a supplier)')->maxLength(255)
                     ->requiredWithout('supplier_id'),
                 TextInput::make('description')->label('Keterangan')->required()->maxLength(255)->columnSpanFull(),
@@ -137,9 +138,9 @@ class ExpenseResource extends Resource
                 Toggle::make('is_recurring')->label('Recurring monthly')->inline(false),
                 FileUpload::make('receipt_path')
                     ->label('Receipt')
-                    ->disk('public')
+                    ->disk('local')->visibility('private')
                     ->directory('expenses')
-                    ->acceptedFileTypes(['image/*', 'application/pdf'])
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
                     ->maxSize(5120)
                     ->columnSpanFull(),
                 ...app(CustomFieldRendererInterface::class)->getFormComponentsForEntity('expense'),
@@ -151,7 +152,7 @@ class ExpenseResource extends Resource
                 TextInput::make('vat_amount')->label('PPN Masukan')->prefix('Rp')->numeric()->minValue(0)->default('0')
                     ->live(onBlur: true)->afterStateUpdated(fn (Get $get, Set $set) => self::fillTotals($get, $set))
                     ->extraInputAttributes(['class' => 'kairos-num text-end']),
-                Select::make('pph_type')->label('PPh withheld')->options(self::PPH_TYPES)->placeholder('None')
+                Select::make('pph_type')->label('PPh withheld')->options(self::PPH_TYPES)->placeholder(__('None'))
                     ->live()->afterStateUpdated(fn (Get $get, Set $set) => self::fillTotals($get, $set)),
                 TextInput::make('pph_amount')->label('PPh')->prefix('Rp')->readOnly()->default('0')
                     ->extraInputAttributes(['class' => 'kairos-num text-end']),
@@ -170,22 +171,22 @@ class ExpenseResource extends Resource
                 TextEntry::make('expense_date')->label('Tanggal')->date('d M Y'),
                 TextEntry::make('account.name')->label('Expense account')
                     ->formatStateUsing(fn ($state, Expense $record) => "{$record->account->code} · {$state}"),
-                TextEntry::make('paidFromAccount.name')->label('Paid from')->placeholder('Bank BCA'),
-                TextEntry::make('supplier.name')->label('Supplier')->placeholder('—'),
-                TextEntry::make('payee_name')->label('Payee')->placeholder('—'),
+                TextEntry::make('paidFromAccount.name')->label('Paid from')->placeholder(__('Bank BCA')),
+                TextEntry::make('supplier.name')->label('Supplier')->placeholder(__('—')),
+                TextEntry::make('payee_name')->label('Payee')->placeholder(__('—')),
                 TextEntry::make('description')->label('Keterangan')->columnSpanFull(),
-                TextEntry::make('receipt_path')->label('Receipt')->placeholder('No receipt')
+                TextEntry::make('receipt_path')->label('Receipt')->placeholder(__('No receipt'))
                     ->formatStateUsing(fn () => 'Open receipt')
-                    ->url(fn (Expense $record) => $record->receipt_path ? Storage::disk('public')->url($record->receipt_path) : null, true),
+                    ->url(fn (Expense $record) => \App\Http\Controllers\PrivateFileController::url($record), true),
                 TextEntry::make('journal')->label('Journal')
                     ->state(fn (Expense $record) => self::journalFor($record)?->number)
                     ->url(fn (Expense $record) => ($e = self::journalFor($record)) ? JournalEntryResource::getUrl('view', ['record' => $e]) : null)
-                    ->placeholder('Not posted (General Ledger off)'),
+                    ->placeholder(__('Not posted (General Ledger off)')),
             ]),
             Section::make()->columnSpan(1)->schema([
                 Money::entry('amount', 'DPP'),
                 Money::entry('vat_amount', 'PPN Masukan'),
-                TextEntry::make('pph_type')->label('PPh')->formatStateUsing(fn ($state) => self::PPH_TYPES[$state] ?? $state)->placeholder('None'),
+                TextEntry::make('pph_type')->label('PPh')->formatStateUsing(fn ($state) => self::PPH_TYPES[$state] ?? $state)->placeholder(__('None')),
                 Money::entry('pph_amount', 'PPh withheld'),
                 Money::entry('net_paid', 'Net paid')->extraAttributes(['class' => 'kairos-num kairos-ledger-total']),
             ]),
@@ -216,7 +217,7 @@ class ExpenseResource extends Resource
                 IconColumn::make('is_recurring')->label('Recurring')->boolean()->toggleable(),
                 IconColumn::make('receipt_path')->label('Receipt')
                     ->icon(fn ($state) => $state ? Heroicon::OutlinedPaperClip : null)
-                    ->url(fn (Expense $record) => $record->receipt_path ? Storage::disk('public')->url($record->receipt_path) : null, true),
+                    ->url(fn (Expense $record) => \App\Http\Controllers\PrivateFileController::url($record), true),
                 ...app(CustomFieldRendererInterface::class)->getTableColumnsForEntity('expense'),
             ])
             ->filters([
@@ -237,7 +238,7 @@ class ExpenseResource extends Resource
                     ->color('gray')
                     ->visible(fn (Expense $record) => $record->is_recurring)
                     ->requiresConfirmation()
-                    ->modalDescription('Records and posts the same expense dated one month later (receipt not copied).')
+                    ->modalDescription(__('Records and posts the same expense dated one month later (receipt not copied).'))
                     ->action(function (Expense $record) {
                         $copy = self::createAndBook([
                             ...$record->only(['account_id', 'paid_from_account_id', 'supplier_id', 'payee_name', 'description', 'amount', 'vat_amount', 'pph_type', 'is_recurring', 'custom_fields_json']),
@@ -246,8 +247,8 @@ class ExpenseResource extends Resource
                         Notification::make()->title("Recorded {$copy->number}")->success()->send();
                     }),
             ])
-            ->emptyStateHeading('No expenses recorded')
-            ->emptyStateDescription('Record rent, utilities or professional fees: PPh 23 / 4(2) and PPN Masukan are tracked automatically.');
+            ->emptyStateHeading(__('No expenses recorded'))
+            ->emptyStateDescription(__('Record rent, utilities or professional fees: PPh 23 / 4(2) and PPN Masukan are tracked automatically.'));
     }
 
     public static function getPages(): array

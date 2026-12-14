@@ -13,4 +13,4 @@ php artisan serve   # http://127.0.0.1:8000/admin  (admin@kairosjakarta.com / pa
 php artisan test
 ```
 
-Deploy: [docs/HOSTINGER_DEPLOY.md](docs/HOSTINGER_DEPLOY.md). Handoff notes: [HANDOFF.md](HANDOFF.md).
+Setup and deploy: [SETUP.md](SETUP.md) (details in [docs/HOSTINGER_DEPLOY.md](docs/HOSTINGER_DEPLOY.md)). Design: [DESIGN.md](DESIGN.md). Handoff notes: [HANDOFF.md](HANDOFF.md).

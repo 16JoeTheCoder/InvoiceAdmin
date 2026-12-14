@@ -51,6 +51,8 @@ class JournalEngineService implements JournalEngineInterface
             [Coa::PIUTANG, $invoice->grand_total, 0],
             [Coa::PENJUALAN, 0, $invoice->dpp_tax_base],
             [Coa::PPN_KELUARAN, 0, $invoice->vat_amount],
+            // Commercial rounding: up = other income, down = other expense. Never touches DPP or PPN.
+            [MoneyMath::gt($invoice->rounding_adjustment ?? 0, 0) ? Coa::PENDAPATAN_LAIN : Coa::BEBAN_LAIN, 0, $invoice->rounding_adjustment ?? 0, 'Pembulatan'],
             [Coa::HPP, $invoice->cogs_total, 0],
             [Coa::PERSEDIAAN, 0, $invoice->cogs_total],
         ]);

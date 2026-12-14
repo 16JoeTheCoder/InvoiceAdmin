@@ -37,7 +37,7 @@ class SalesOrdersTable
                 ActionGroup::make([EditAction::make(), ...SalesOrderActions::all()]),
             ])
             ->emptyStateHeading(new HtmlString('<span data-gsap="split">No sales orders yet</span>'))
-            ->emptyStateDescription('Convert an accepted quotation, or enter an order directly.')
+            ->emptyStateDescription(__('Convert an accepted quotation, or enter an order directly.'))
             ->emptyStateActions([CreateAction::make()->label('Create first sales order')]);
     }
 }

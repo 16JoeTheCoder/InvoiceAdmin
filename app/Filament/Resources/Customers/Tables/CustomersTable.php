@@ -36,7 +36,7 @@ class CustomersTable
                 TextColumn::make('code')->searchable()->sortable()->fontFamily(FontFamily::Mono),
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('type')->badge()->formatStateUsing(fn (string $state) => strtoupper($state)),
-                TextColumn::make('npwp_16')->label('NPWP')->searchable()->fontFamily(FontFamily::Mono)->placeholder('-'),
+                TextColumn::make('npwp_16')->label('NPWP')->searchable()->fontFamily(FontFamily::Mono)->placeholder(__('-')),
                 TextColumn::make('phone')->toggleable(),
                 TextColumn::make('payment_terms_days')->label('Terms')->suffix(' d')->alignEnd()->extraAttributes(['class' => 'kairos-num']),
                 Money::column('credit_limit', 'Credit limit')->toggleable(),
@@ -63,8 +63,8 @@ class CustomersTable
                         Pdf::filename($record->code, 'Statement'),
                     )),
             ])
-            ->emptyStateHeading('No customers yet')
-            ->emptyStateDescription('Add a dealer or retail buyer to start invoicing.')
+            ->emptyStateHeading(__('No customers yet'))
+            ->emptyStateDescription(__('Add a dealer or retail buyer to start invoicing.'))
             ->emptyStateActions([CreateAction::make()->label('Add first customer')]);
     }
 }

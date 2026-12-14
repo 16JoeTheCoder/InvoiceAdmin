@@ -28,7 +28,7 @@ final class PurchaseOrderActions
             ->icon(Heroicon::OutlinedPaperAirplane)
             ->visible(fn (PurchaseOrder $record) => $record->status === PurchaseOrderStatus::Draft)
             ->requiresConfirmation()
-            ->modalDescription('The PO is sent to the supplier; lines stay editable until goods arrive.')
+            ->modalDescription(__('The PO is sent to the supplier; lines stay editable until goods arrive.'))
             ->action(function (PurchaseOrder $record) {
                 if (! $record->items()->exists()) {
                     Notification::make()->title('Add at least one line before ordering')->danger()->send();
@@ -49,7 +49,7 @@ final class PurchaseOrderActions
             ->visible(fn (PurchaseOrder $record) => $record->status === PurchaseOrderStatus::Ordered)
             ->modalHeading(fn (PurchaseOrder $record) => "Receive {$record->number}")
             ->modalDescription(fn (PurchaseOrder $record) => "Stock goes into {$record->warehouse?->name} at these unit costs; the weighted average cost is updated.")
-            ->modalSubmitActionLabel('Receive into stock')
+            ->modalSubmitActionLabel(__('Receive into stock'))
             ->mountUsing(function (PurchaseOrder $record) {
                 if (self::allocatesLandedCost($record)) {
                     app(ImportLandedCostInterface::class)->allocateToPurchaseOrder($record);
@@ -85,7 +85,7 @@ final class PurchaseOrderActions
             ->color('danger')
             ->visible(fn (PurchaseOrder $record) => in_array($record->status, [PurchaseOrderStatus::Draft, PurchaseOrderStatus::Ordered], true))
             ->requiresConfirmation()
-            ->modalDescription('No stock moves. A cancelled PO cannot be received.')
+            ->modalDescription(__('No stock moves. A cancelled PO cannot be received.'))
             ->action(fn (PurchaseOrder $record) => $record->update(['status' => PurchaseOrderStatus::Cancelled]));
     }
 

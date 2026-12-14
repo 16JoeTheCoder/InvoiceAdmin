@@ -22,7 +22,7 @@ class ManageAccounts extends ManageRecords
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->color('gray')
                 ->requiresConfirmation()
-                ->modalDescription('Adds any missing SAK-EMKM system accounts. Existing accounts keep their balances.')
+                ->modalDescription(__('Adds any missing SAK-EMKM system accounts. Existing accounts keep their balances.'))
                 ->action(function () {
                     (new ChartOfAccountsSeeder)->run();
                     Notification::make()->title('Standard chart loaded')->success()->send();

@@ -23,6 +23,8 @@ use UnitEnum;
 
 class TaxSummaryPage extends Page implements HasSchemas
 {
+    use \App\Filament\Concerns\TranslatesPageLabels;
+
     use HasModuleToggle;
     use InteractsWithSchemas;
 

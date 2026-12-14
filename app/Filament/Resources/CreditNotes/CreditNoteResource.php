@@ -20,6 +20,8 @@ use UnitEnum;
 
 class CreditNoteResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'credit_notes';

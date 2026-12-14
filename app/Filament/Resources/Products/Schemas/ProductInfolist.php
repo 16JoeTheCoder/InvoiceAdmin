@@ -22,10 +22,10 @@ class ProductInfolist
                     ->schema([
                         TextEntry::make('sku')->label('SKU')->fontFamily(FontFamily::Mono)->copyable(),
                         TextEntry::make('name'),
-                        TextEntry::make('brand')->placeholder('-'),
-                        TextEntry::make('category.name')->label('Category')->placeholder('-'),
-                        TextEntry::make('tire_size')->placeholder('-'),
-                        TextEntry::make('load_speed_index')->label('Load / speed index')->placeholder('-'),
+                        TextEntry::make('brand')->placeholder(__('-')),
+                        TextEntry::make('category.name')->label('Category')->placeholder(__('-')),
+                        TextEntry::make('tire_size')->placeholder(__('-')),
+                        TextEntry::make('load_speed_index')->label('Load / speed index')->placeholder(__('-')),
                     ]),
                 Section::make('Pricing')
                     ->columns(2)
@@ -52,7 +52,7 @@ class ProductInfolist
                                 TextEntry::make('qty_on_hand')->alignEnd()->extraAttributes(['class' => 'kairos-num']),
                                 TextEntry::make('qty_reserved')->alignEnd()->extraAttributes(['class' => 'kairos-num']),
                             ])
-                            ->placeholder('No stock recorded yet — receive a purchase order or run a stock opname.'),
+                            ->placeholder(__('No stock recorded yet — receive a purchase order or run a stock opname.')),
                     ]),
             ]);
     }

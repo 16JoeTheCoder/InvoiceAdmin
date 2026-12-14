@@ -41,7 +41,7 @@ class QuotationsTable
                 ActionGroup::make([EditAction::make(), ...QuotationActions::all()]),
             ])
             ->emptyStateHeading(new HtmlString('<span data-gsap="split">No quotations yet</span>'))
-            ->emptyStateDescription('Send a Penawaran Harga, then convert it to a sales order and invoice in one click each.')
+            ->emptyStateDescription(__('Send a Penawaran Harga, then convert it to a sales order and invoice in one click each.'))
             ->emptyStateActions([CreateAction::make()->label('Create first quotation')]);
     }
 }

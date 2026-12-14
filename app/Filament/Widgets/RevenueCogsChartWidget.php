@@ -11,7 +11,10 @@ class RevenueCogsChartWidget extends ChartWidget
 {
     protected static ?int $sort = 2;
 
-    protected ?string $heading = 'Revenue vs COGS';
+    public function getHeading(): ?string
+    {
+        return __('Revenue vs COGS');
+    }
 
     protected ?string $description = 'Finalized DPP and cost of goods sold, last 12 months';
 
@@ -47,8 +50,8 @@ class RevenueCogsChartWidget extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'Revenue (DPP)', 'data' => array_values(array_map(fn ($m) => MoneyMath::round(MoneyMath::sum($m['dpp']), 0), $months))],
-                ['label' => 'COGS', 'data' => array_values(array_map(fn ($m) => MoneyMath::round(MoneyMath::sum($m['cogs']), 0), $months)), 'backgroundColor' => '#94A3B8', 'borderColor' => '#94A3B8'],
+                ['label' => __('Revenue (DPP)'), 'data' => array_values(array_map(fn ($m) => MoneyMath::round(MoneyMath::sum($m['dpp']), 0), $months))],
+                ['label' => __('COGS'), 'data' => array_values(array_map(fn ($m) => MoneyMath::round(MoneyMath::sum($m['cogs']), 0), $months)), 'backgroundColor' => '#94A3B8', 'borderColor' => '#94A3B8'],
             ],
             'labels' => array_map(fn ($k) => now()->createFromFormat('Y-m-d', $k.'-01')->format('M y'), array_keys($months)),
         ];

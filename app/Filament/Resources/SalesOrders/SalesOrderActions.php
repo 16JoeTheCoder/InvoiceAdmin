@@ -42,7 +42,7 @@ final class SalesOrderActions
             ->icon(Heroicon::OutlinedDocumentCurrencyDollar)
             ->visible(fn (SalesOrder $record) => $record->status === 'open')
             ->schema([self::modeField()])
-            ->modalSubmitActionLabel('Convert')
+            ->modalSubmitActionLabel(__('Convert'))
             ->action(fn (SalesOrder $record, array $data, $livewire) => self::invoice($record, $data['mode'] === 'finalize', $livewire));
     }
 

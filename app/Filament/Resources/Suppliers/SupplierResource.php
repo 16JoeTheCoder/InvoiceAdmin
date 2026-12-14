@@ -20,6 +20,8 @@ use Filament\Tables\Table;
 
 class SupplierResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'purchase_orders';
