@@ -52,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::preventLazyLoading(! $this->app->isProduction());
 
+        // Signing out behind Cloudflare Access also ends the Access (Google) session.
+        $this->app->bind(\Filament\Auth\Http\Responses\Contracts\LogoutResponse::class, \App\Http\Responses\AccessLogoutResponse::class);
+
         // ID/EN interface: every label, section and notification goes through lang/<locale>.json.
         // English strings are the keys, so an untranslated string simply stays English.
         $this->app->bind(Section::class, TranslatedSection::class);
