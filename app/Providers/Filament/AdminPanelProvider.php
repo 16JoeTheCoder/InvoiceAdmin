@@ -25,8 +25,10 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use App\Http\Controllers\PaletteController;
+use App\Http\Controllers\PrivateFileController;
 use App\Http\Middleware\NoIndex;
 use Illuminate\Support\Facades\Route;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use App\Http\Middleware\SetLocale;
 use App\Support\ThemeCatalog;
 
@@ -43,6 +45,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(isSimple: false)
+            // Two-factor sign-in with an authenticator app (TOTP) and recovery codes; required unless KAIROS_MFA_REQUIRED=false.
+            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: (bool) config('app.mfa_required', true))
             ->spa()
             ->brandName('Kairos ERP')
             ->font('IBM Plex Sans')
@@ -64,6 +69,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => view('filament.hooks.palette')->render().Blade::render("@vite(['resources/js/kairos-motion.js', 'resources/js/kairos-palette.js'])"))
             ->authenticatedRoutes(function (): void {
                 Route::get('palette', PaletteController::class)->middleware('throttle:120,1')->name('palette');
+                Route::get('files/{type}/{id}', PrivateFileController::class)->whereNumber('id')->name('file');
             })
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

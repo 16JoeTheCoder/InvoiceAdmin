@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Kairos: two-factor sign-in is required for everyone in the admin panel.
+    'mfa_required' => (bool) env('KAIROS_MFA_REQUIRED', true),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

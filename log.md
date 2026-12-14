@@ -18,3 +18,4 @@
 
 - 2026-12-14: Added /setup/{token} one-time admin page + kairos:admin-setup-link. Branch restarted from main after PR #3 merged.
 - 2026-12-14: Phase 2 build started on claude/project-thread-g0i56q (includes PR #4). Plan in decision.md.
+- 2026-12-14: Phase 2 done: pricing engine, templates + xlsx import, A4 print pack, 5 themes, ID/EN (862 strings), module store, Ctrl+K palette, API keys + MCP, private receipts, no SVG, required 2FA, Cloudflare-only TrustProxies, verified backup before migrate. 130 tests green.

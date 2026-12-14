@@ -69,7 +69,7 @@ class CompanySettingsPage extends Page implements HasSchemas
                         FileUpload::make('logo_path')
                             ->label('Logo')
                             ->disk('public')->directory('branding')->visibility('public')
-                            ->image()->maxSize(2048),
+                            ->image()->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])->maxSize(2048),
                         TextInput::make('npwp_16')
                             ->label('NPWP (16 digits)')
                             ->regex('/^\d{16}$/')

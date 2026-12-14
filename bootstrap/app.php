@@ -15,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/admin/login');
         $middleware->alias(['api.key' => \App\Http\Middleware\AuthenticateApiKey::class]);
+        // Trust forwarded headers from Cloudflare's edge only (never '*').
+        $middleware->trustProxies(
+            at: (require __DIR__.'/../config/trustedproxy.php')['cloudflare'],
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

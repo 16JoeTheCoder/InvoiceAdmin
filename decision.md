@@ -55,3 +55,15 @@ Build choices:
 - Composer needs `--prefer-source` here because GitHub zip downloads are blocked by the proxy.
 - Grand-total rounding step defaults to Rp0.01 (no rounding) so existing invoices don't change; a typed final price always lands exactly.
 - The essentials preset is applied once at deploy (`php artisan kairos:modules essentials`), not by a migration, so tests and existing data aren't touched by schema changes.
+
+## 2026-12-14 Phase 2 defaults (chosen without asking, per Josef's "build, no questions")
+- Default theme Kairos Steel; each user can override theme, language and light/dark from the user menu.
+- Start view = Essentials preset (applied once on deploy with `kairos:modules essentials --once`); module store shows what each module adds and needs.
+- Ctrl+K palette replaces Filament global search. Parsing covers EN and ID ("buat faktur budi 4 ban 1,2jt", "unpaid over 5jt", "dark mode").
+- API & AI access module is off by default. API and MCP are read-only; keys are hashed, scoped, rate-limited (60/min) and logged.
+- Printed documents ignore the interface language (they follow the template).
+- Security quick fixes pulled forward from Phase 3 (Josef, 14 Dec): receipts and bill scans on the private disk, served only after the record's view policy; SVG and other active types blocked, file type checked by content; two-factor sign-in (authenticator app + recovery codes) required for everyone in the panel.
+- Deploy takes a PHP database dump (`kairos:backup`) before every migration and aborts if it fails.
+- Browser screenshot audit could not run: the cloud blocks the Chromium download. UI was checked in code and by Livewire/HTTP tests instead.
+- Cloudflare proxy is on (Phase 3 thread), so TrustProxies trusts Cloudflare's published ranges only (`config/trustedproxy.php`), never '*'. Refresh the list from Cloudflare's /ips API if it changes.
+- Hostinger manual backups aren't on this plan, so the deploy backup is the ERP's own SQL dump in `storage/app/backups` (outside public_html), verified (complete file, users and migrations tables, user rows) before migrating.

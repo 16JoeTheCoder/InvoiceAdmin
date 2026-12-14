@@ -176,8 +176,8 @@ class VendorBillResource extends Resource
                 DatePicker::make('due_date')->label('Due date')->default(now()->addDays(30))->required()->native(false)->afterOrEqual('bill_date'),
                 Select::make('status')->options(['open' => 'Open (post now)', 'draft' => 'Draft'])->default('open')->required()->native(false),
                 Toggle::make('is_recurring')->label('Recurring monthly')->inline(false),
-                FileUpload::make('receipt_path')->label('Bill scan')->disk('public')->directory('vendor-bills')
-                    ->acceptedFileTypes(['image/*', 'application/pdf'])->maxSize(5120)->columnSpanFull(),
+                FileUpload::make('receipt_path')->label('Bill scan')->disk('local')->visibility('private')->directory('vendor-bills')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])->maxSize(5120)->columnSpanFull(),
             ]),
             Section::make('Jumlah')->columnSpan(1)->schema([
                 TextInput::make('subtotal')->label('DPP')->prefix('Rp')->numeric()->minValue(0)->required()

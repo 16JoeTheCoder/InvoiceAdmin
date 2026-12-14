@@ -42,7 +42,6 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class ExpenseResource extends Resource
 {
@@ -139,9 +138,9 @@ class ExpenseResource extends Resource
                 Toggle::make('is_recurring')->label('Recurring monthly')->inline(false),
                 FileUpload::make('receipt_path')
                     ->label('Receipt')
-                    ->disk('public')
+                    ->disk('local')->visibility('private')
                     ->directory('expenses')
-                    ->acceptedFileTypes(['image/*', 'application/pdf'])
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
                     ->maxSize(5120)
                     ->columnSpanFull(),
                 ...app(CustomFieldRendererInterface::class)->getFormComponentsForEntity('expense'),
@@ -178,7 +177,7 @@ class ExpenseResource extends Resource
                 TextEntry::make('description')->label('Keterangan')->columnSpanFull(),
                 TextEntry::make('receipt_path')->label('Receipt')->placeholder(__('No receipt'))
                     ->formatStateUsing(fn () => 'Open receipt')
-                    ->url(fn (Expense $record) => $record->receipt_path ? Storage::disk('public')->url($record->receipt_path) : null, true),
+                    ->url(fn (Expense $record) => \App\Http\Controllers\PrivateFileController::url($record), true),
                 TextEntry::make('journal')->label('Journal')
                     ->state(fn (Expense $record) => self::journalFor($record)?->number)
                     ->url(fn (Expense $record) => ($e = self::journalFor($record)) ? JournalEntryResource::getUrl('view', ['record' => $e]) : null)
@@ -218,7 +217,7 @@ class ExpenseResource extends Resource
                 IconColumn::make('is_recurring')->label('Recurring')->boolean()->toggleable(),
                 IconColumn::make('receipt_path')->label('Receipt')
                     ->icon(fn ($state) => $state ? Heroicon::OutlinedPaperClip : null)
-                    ->url(fn (Expense $record) => $record->receipt_path ? Storage::disk('public')->url($record->receipt_path) : null, true),
+                    ->url(fn (Expense $record) => \App\Http\Controllers\PrivateFileController::url($record), true),
                 ...app(CustomFieldRendererInterface::class)->getTableColumnsForEntity('expense'),
             ])
             ->filters([
