@@ -44,6 +44,8 @@ use Illuminate\Validation\ValidationException;
 
 class VendorBillResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'expenses_ap';
@@ -164,12 +166,12 @@ class VendorBillResource extends Resource
                         ? PurchaseOrder::query()->where('supplier_id', $get('supplier_id'))->latest('id')->limit(100)->pluck('number', 'id')->all()
                         : [])
                     ->searchable()
-                    ->helperText('If the PO was received with the ledger on, only the PPh is posted here.'),
+                    ->helperText(__('If the PO was received with the ledger on, only the PPh is posted here.')),
                 Select::make('expense_account_id')
                     ->label('Debit account')
                     ->options(fn () => JournalEntryResource::accountOptions())
                     ->searchable()
-                    ->placeholder('Beban Lain-lain / Persediaan for PO bills'),
+                    ->placeholder(__('Beban Lain-lain / Persediaan for PO bills')),
                 DatePicker::make('bill_date')->label('Bill date')->default(now())->required()->native(false),
                 DatePicker::make('due_date')->label('Due date')->default(now()->addDays(30))->required()->native(false)->afterOrEqual('bill_date'),
                 Select::make('status')->options(['open' => 'Open (post now)', 'draft' => 'Draft'])->default('open')->required()->native(false),
@@ -184,7 +186,7 @@ class VendorBillResource extends Resource
                 TextInput::make('vat_amount')->label('PPN Masukan')->prefix('Rp')->numeric()->minValue(0)->default('0')
                     ->live(onBlur: true)->afterStateUpdated(fn (Get $get, Set $set) => self::fillTotals($get, $set))
                     ->extraInputAttributes(['class' => 'kairos-num text-end']),
-                Select::make('pph_type')->label('PPh withheld')->options(ExpenseResource::PPH_TYPES)->placeholder('None')
+                Select::make('pph_type')->label('PPh withheld')->options(ExpenseResource::PPH_TYPES)->placeholder(__('None'))
                     ->live()->afterStateUpdated(fn (Get $get, Set $set) => self::fillTotals($get, $set)),
                 TextInput::make('pph_amount')->label('PPh')->prefix('Rp')->readOnly()->default('0')
                     ->extraInputAttributes(['class' => 'kairos-num text-end']),
@@ -202,9 +204,9 @@ class VendorBillResource extends Resource
                 TextEntry::make('number')->fontFamily('mono'),
                 TextEntry::make('status')->badge()->formatStateUsing(fn ($state) => self::STATUSES[$state] ?? $state)->color(fn ($state) => self::STATUS_COLORS[$state] ?? 'gray'),
                 TextEntry::make('supplier.name')->label('Supplier'),
-                TextEntry::make('supplier_invoice_ref')->label('Supplier invoice no.')->placeholder('—'),
-                TextEntry::make('purchaseOrder.number')->label('Purchase order')->placeholder('—'),
-                TextEntry::make('expenseAccount.name')->label('Debit account')->placeholder('Default'),
+                TextEntry::make('supplier_invoice_ref')->label('Supplier invoice no.')->placeholder(__('—')),
+                TextEntry::make('purchaseOrder.number')->label('Purchase order')->placeholder(__('—')),
+                TextEntry::make('expenseAccount.name')->label('Debit account')->placeholder(__('Default')),
                 TextEntry::make('bill_date')->date('d M Y'),
                 TextEntry::make('due_date')->date('d M Y'),
             ]),
@@ -226,10 +228,10 @@ class VendorBillResource extends Resource
                 ->schema([
                     TextEntry::make('payment_date')->date('d M Y'),
                     TextEntry::make('method'),
-                    TextEntry::make('bank_ref')->placeholder('—'),
+                    TextEntry::make('bank_ref')->placeholder(__('—')),
                     Money::entry('amount')->alignEnd(),
                 ])
-                ->placeholder('No payments yet')
+                ->placeholder(__('No payments yet'))
                 ->columnSpanFull(),
         ]);
     }
@@ -264,8 +266,8 @@ class VendorBillResource extends Resource
                 ViewAction::make(),
                 ...self::recordActions(),
             ])
-            ->emptyStateHeading('No supplier bills')
-            ->emptyStateDescription('Record a supplier bill to track what you owe and when it is due.');
+            ->emptyStateHeading(__('No supplier bills'))
+            ->emptyStateDescription(__('Record a supplier bill to track what you owe and when it is due.'));
     }
 
     /** @return list<Action> */
@@ -277,7 +279,7 @@ class VendorBillResource extends Resource
                 ->icon(Heroicon::OutlinedCheck)
                 ->visible(fn (VendorBill $record) => $record->status === 'draft')
                 ->requiresConfirmation()
-                ->modalDescription('Opens the bill and posts it to the ledger and tax records.')
+                ->modalDescription(__('Opens the bill and posts it to the ledger and tax records.'))
                 ->action(function (VendorBill $record) {
                     self::approve($record);
                     Notification::make()->title("{$record->number} posted")->success()->send();
@@ -304,7 +306,7 @@ class VendorBillResource extends Resource
                 ->color('gray')
                 ->visible(fn (VendorBill $record) => $record->is_recurring)
                 ->requiresConfirmation()
-                ->modalDescription('Creates a draft copy dated one month later. Post it once the supplier bill arrives.')
+                ->modalDescription(__('Creates a draft copy dated one month later. Post it once the supplier bill arrives.'))
                 ->action(function (VendorBill $record) {
                     $copy = self::duplicateForNextMonth($record);
                     Notification::make()->title("Draft {$copy->number} created")->success()->send();

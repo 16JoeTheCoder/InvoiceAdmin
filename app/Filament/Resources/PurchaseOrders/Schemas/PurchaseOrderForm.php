@@ -85,7 +85,7 @@ class PurchaseOrderForm
                                     ->live(onBlur: true)->extraInputAttributes(['class' => 'kairos-num text-end']),
                                 TextInput::make('unit_price')->hiddenLabel()->numeric()->minValue(0)->default(0)->required()
                                     ->live(onBlur: true)->extraInputAttributes(['class' => 'kairos-num text-end']),
-                                TextInput::make('dot_code')->hiddenLabel()->placeholder('WWYY')->regex('/^(0[1-9]|[1-4]\d|5[0-3])\d{2}$/')
+                                TextInput::make('dot_code')->hiddenLabel()->placeholder(__('WWYY'))->regex('/^(0[1-9]|[1-4]\d|5[0-3])\d{2}$/')
                                     ->validationMessages(['regex' => 'DOT is the week and year, e.g. 2524 for week 25 of 2024.'])
                                     ->extraInputAttributes(['class' => 'font-mono']),
                                 TextEntry::make('line_total_preview')

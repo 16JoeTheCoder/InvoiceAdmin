@@ -27,7 +27,7 @@ class TopSkusWidget extends TableWidget
             ->where('invoices.issue_date', '>=', now()->firstOfQuarter()->toDateString());
 
         return $table
-            ->heading('Top SKUs this quarter')
+            ->heading(__('Top SKUs this quarter'))
             ->query(fn (): Builder => Product::query()
                 ->select('products.*')
                 ->selectSub($sold, 'qty_sold')
@@ -40,8 +40,8 @@ class TopSkusWidget extends TableWidget
                 TextColumn::make('name')->label('Product')->description(fn (Product $record) => $record->tire_size)->wrap(),
                 TextColumn::make('qty_sold')->label('Qty sold')->numeric(locale: 'id')->alignEnd()->extraAttributes(['class' => 'kairos-num']),
             ])
-            ->emptyStateHeading('No sales yet this quarter')
-            ->emptyStateDescription('Finalized invoices appear here ranked by quantity.')
+            ->emptyStateHeading(__('No sales yet this quarter'))
+            ->emptyStateDescription(__('Finalized invoices appear here ranked by quantity.'))
             ->emptyStateActions([
                 Action::make('createInvoice')
                     ->label('Create first invoice')

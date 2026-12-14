@@ -78,7 +78,7 @@ class DocumentTemplateForm
         return [
             Block::make('header')->label('Letterhead & title')->icon(Heroicon::OutlinedBuildingOffice2)->columns(3)->schema([
                 TextInput::make('title')->default('INVOICE')->required(),
-                TextInput::make('tagline')->placeholder('TIRE & VELG IMPORTER'),
+                TextInput::make('tagline')->placeholder(__('TIRE & VELG IMPORTER')),
                 Toggle::make('show_contacts')->label('Sales email + WhatsApp')->default(true)->inline(false),
                 CheckboxList::make('meta')->label('Right-hand details')->columns(5)->columnSpanFull()
                     ->options(['date' => 'Date', 'number' => 'Number', 'terms' => 'Terms', 'due_date' => 'Due date', 'trx_code' => 'Kode transaksi'])
@@ -123,7 +123,7 @@ class DocumentTemplateForm
                 TextInput::make('right_sign')->default('Hormat Kami,'),
             ]),
             Block::make('text')->label('Free text')->icon(Heroicon::OutlinedBars3BottomLeft)->schema([
-                Textarea::make('content')->rows(3)->helperText('Placeholders like {{customer.name}} or {{terbilang}} work here.'),
+                Textarea::make('content')->rows(3)->helperText(__('Placeholders like {{customer.name}} or {{terbilang}} work here.')),
                 Select::make('align')->options(['left' => 'Left', 'center' => 'Centre', 'right' => 'Right'])->default('left')->native(false),
             ]),
             Block::make('spacer')->label('Space')->icon(Heroicon::OutlinedArrowsUpDown)->schema([

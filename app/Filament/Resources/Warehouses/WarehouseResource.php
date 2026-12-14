@@ -26,6 +26,8 @@ use Illuminate\Support\HtmlString;
 
 class WarehouseResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'warehouses_multi';
@@ -48,10 +50,10 @@ class WarehouseResource extends Resource
                 ->columnSpanFull()
                 ->schema([
                     TextInput::make('code')->required()->maxLength(16)->unique(ignoreRecord: true)
-                        ->placeholder('JKT-01')->extraInputAttributes(['class' => 'font-mono']),
+                        ->placeholder(__('JKT-01'))->extraInputAttributes(['class' => 'font-mono']),
                     TextInput::make('name')->required()->maxLength(255),
                     Textarea::make('address')->rows(2)->columnSpanFull(),
-                    Toggle::make('is_default')->label('Default warehouse')->helperText('New invoices and POs start here.'),
+                    Toggle::make('is_default')->label('Default warehouse')->helperText(__('New invoices and POs start here.')),
                     Toggle::make('active')->default(true),
                 ]),
         ]);
@@ -73,7 +75,7 @@ class WarehouseResource extends Resource
             ])
             ->recordActions([EditAction::make()])
             ->emptyStateHeading(new HtmlString('<span data-gsap="split">No warehouses yet</span>'))
-            ->emptyStateDescription('Stock, purchase orders and invoices all need a warehouse to post to.')
+            ->emptyStateDescription(__('Stock, purchase orders and invoices all need a warehouse to post to.'))
             ->emptyStateActions([
                 Action::make('createFirst')->label('Create first warehouse')->url(fn () => static::getUrl('create'))->icon(Heroicon::OutlinedPlus),
             ]);

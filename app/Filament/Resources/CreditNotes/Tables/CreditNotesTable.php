@@ -38,7 +38,7 @@ class CreditNotesTable
                 ActionGroup::make([EditAction::make(), CreditNoteActions::post(), CreditNoteActions::pdf(), DeleteAction::make()]),
             ])
             ->emptyStateHeading(new HtmlString('<span data-gsap="split">No credit notes yet</span>'))
-            ->emptyStateDescription('Pick a finalized invoice to return goods and credit the customer.')
+            ->emptyStateDescription(__('Pick a finalized invoice to return goods and credit the customer.'))
             ->emptyStateActions([CreateAction::make()->label('Create first credit note')]);
     }
 }

@@ -20,6 +20,8 @@ use UnitEnum;
 
 class PriceListResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'price_lists';

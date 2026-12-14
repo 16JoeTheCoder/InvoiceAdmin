@@ -28,8 +28,8 @@ class ArAgingWidget extends TableWidget
             ->extraAttributes(['class' => 'kairos-num']);
 
         return $table
-            ->heading('Receivables aging')
-            ->description('Open invoices by days past due, per customer')
+            ->heading(__('Receivables aging'))
+            ->description(__('Open invoices by days past due, per customer'))
             ->records(fn (): array => $this->agingRows())
             ->paginated(false)
             ->columns([
@@ -38,8 +38,8 @@ class ArAgingWidget extends TableWidget
                 ...array_map(fn ($key, $label) => $money($key, $label), array_keys(self::BUCKETS), self::BUCKETS),
                 $money('total', 'Total')->weight('semibold'),
             ])
-            ->emptyStateHeading('No open receivables')
-            ->emptyStateDescription('Every finalized invoice is paid.')
+            ->emptyStateHeading(__('No open receivables'))
+            ->emptyStateDescription(__('Every finalized invoice is paid.'))
             ->emptyStateActions([
                 Action::make('invoices')
                     ->label('View invoices')

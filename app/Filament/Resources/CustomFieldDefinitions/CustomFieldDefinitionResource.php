@@ -29,6 +29,8 @@ use Illuminate\Validation\Rules\Unique;
 
 class CustomFieldDefinitionResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'custom_fields';
@@ -68,7 +70,7 @@ class CustomFieldDefinitionResource extends Resource
                     ->maxLength(80),
                 TextInput::make('field_key')
                     ->label('Key')
-                    ->helperText('snake_case, e.g. ply_rating. Stored in custom_fields_json.')
+                    ->helperText(__('snake_case, e.g. ply_rating. Stored in custom_fields_json.'))
                     ->required()
                     ->maxLength(50)
                     ->regex('/^[a-z][a-z0-9_]*$/')
@@ -77,7 +79,7 @@ class CustomFieldDefinitionResource extends Resource
                     ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, Get $get) => $rule->where('entity_type', $get('entity_type'))),
                 TagsInput::make('options_json')
                     ->label('Options')
-                    ->helperText('Press Enter after each option.')
+                    ->helperText(__('Press Enter after each option.'))
                     ->visible(fn (Get $get) => $get('field_type') === 'select')
                     ->required(fn (Get $get) => $get('field_type') === 'select')
                     ->columnSpanFull(),
@@ -108,8 +110,8 @@ class CustomFieldDefinitionResource extends Resource
             ->filters([
                 SelectFilter::make('entity_type')->label('Applies to')->options(CustomFieldRendererService::ENTITY_TYPES),
             ])
-            ->emptyStateHeading('No custom fields yet')
-            ->emptyStateDescription('Add fields such as ply rating or dealer region to products, customers, invoices or expenses.')
+            ->emptyStateHeading(__('No custom fields yet'))
+            ->emptyStateDescription(__('Add fields such as ply rating or dealer region to products, customers, invoices or expenses.'))
             ->emptyStateActions([
                 CreateAction::make()->label('Create first custom field'),
             ])

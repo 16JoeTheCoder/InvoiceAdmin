@@ -460,6 +460,11 @@ class KairosErpSmokeTest extends TestCase
         $panel = Filament::getPanel('admin');
         $checked = 0;
         foreach ($panel->getResources() as $resource) {
+            if ($resource === \App\Filament\Resources\ApiKeys\ApiKeyResource::class) {
+                $this->get($resource::getUrl('index'))->assertForbidden(); // API access starts switched off
+
+                continue;
+            }
             if (array_key_exists('index', $resource::getPages())) {
                 $this->get($resource::getUrl('index'))->assertOk();
                 $checked++;

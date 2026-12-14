@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class PurchaseOrderResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'purchase_orders';

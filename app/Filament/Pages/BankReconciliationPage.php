@@ -29,6 +29,8 @@ use UnitEnum;
 
 class BankReconciliationPage extends Page implements HasTable
 {
+    use \App\Filament\Concerns\TranslatesPageLabels;
+
     use HasModuleToggle;
     use InteractsWithTable;
 
@@ -82,7 +84,7 @@ class BankReconciliationPage extends Page implements HasTable
                     ->description(fn (BankMutation $record) => ($i = $this->suggestion($record))
                         ? 'Balance '.MoneyMath::idr($i->balanceDue())
                         : null)
-                    ->placeholder('No match, pick manually'),
+                    ->placeholder(__('No match, pick manually')),
             ])
             ->recordActions([
                 Action::make('reconcile')
@@ -94,7 +96,7 @@ class BankReconciliationPage extends Page implements HasTable
                 Action::make('match')
                     ->label('Match…')
                     ->icon(Heroicon::OutlinedArrowsRightLeft)
-                    ->modalHeading('Match to invoice')
+                    ->modalHeading(__('Match to invoice'))
                     ->modalDescription(fn (BankMutation $record) => MoneyMath::idr($record->amount).' · '.$record->description)
                     ->schema([
                         Select::make('invoice_id')
@@ -115,12 +117,12 @@ class BankReconciliationPage extends Page implements HasTable
                     ->icon(Heroicon::OutlinedNoSymbol)
                     ->color('gray')
                     ->requiresConfirmation()
-                    ->modalDescription('Hide this mutation from reconciliation (e.g. an owner top-up or a refund).')
+                    ->modalDescription(__('Hide this mutation from reconciliation (e.g. an owner top-up or a refund).'))
                     ->action(fn (BankMutation $record) => $record->update(['status' => 'ignored'])),
             ])
             ->emptyStateIcon(Heroicon::OutlinedBuildingLibrary)
             ->emptyStateHeading(new HtmlString('<span data-gsap="split">Every incoming transfer is matched</span>'))
-            ->emptyStateDescription('Download "Mutasi Rekening" from KlikBCA Bisnis as CSV and import it to match new transfers.')
+            ->emptyStateDescription(__('Download "Mutasi Rekening" from KlikBCA Bisnis as CSV and import it to match new transfers.'))
             ->emptyStateActions([$this->importAction()]);
     }
 

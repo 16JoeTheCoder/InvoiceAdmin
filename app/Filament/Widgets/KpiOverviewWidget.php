@@ -50,18 +50,18 @@ class KpiOverviewWidget extends StatsOverviewWidget
 
         return [
             $this->kpi('Revenue this month', $revenue, 'idr')
-                ->description('Finalized DPP, excl. void')
+                ->description(__('Finalized DPP, excl. void'))
                 ->icon(Heroicon::OutlinedBanknotes),
             $this->kpi('Gross margin', $margin, 'percent')
-                ->description('(DPP − COGS) ÷ DPP, this month')
+                ->description(__('(DPP − COGS) ÷ DPP, this month'))
                 ->descriptionColor(MoneyMath::lt($margin, '0') ? 'danger' : 'gray')
                 ->icon(Heroicon::OutlinedChartBar),
             $this->kpi('Outstanding receivables', $outstanding, 'idr')
-                ->description($overdue === 0 ? 'Nothing overdue' : $overdue.' '.str('invoice')->plural($overdue).' overdue')
+                ->description($overdue === 0 ? __('Nothing overdue') : __('Overdue invoices: :count', ['count' => $overdue]))
                 ->descriptionColor($overdue === 0 ? 'success' : 'danger')
                 ->icon(Heroicon::OutlinedClock),
             $this->kpi('Inventory valuation', $valuation, 'idr')
-                ->description('On hand × weighted average cost')
+                ->description(__('On hand × weighted average cost'))
                 ->icon(Heroicon::OutlinedCube),
         ];
     }
@@ -72,7 +72,7 @@ class KpiOverviewWidget extends StatsOverviewWidget
             ? str_replace('.', ',', MoneyMath::round($value, 1)).'%'
             : MoneyMath::idr(MoneyMath::round($value, 0));
 
-        return Stat::make($label, $display)->extraAttributes([
+        return Stat::make(__($label), $display)->extraAttributes([
             'data-gsap' => 'kpi',
             'data-value' => MoneyMath::round($value, $format === 'percent' ? 1 : 0),
             'data-format' => $format,

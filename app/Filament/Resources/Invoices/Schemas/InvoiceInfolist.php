@@ -28,11 +28,11 @@ class InvoiceInfolist
                     TextEntry::make('issue_date')->label('Issue date')->date('d M Y'),
                     TextEntry::make('due_date')->label('Due date')->date('d M Y'),
                     TextEntry::make('warehouse.name')->label('Warehouse'),
-                    TextEntry::make('salesRep.name')->label('Sales rep')->placeholder('-'),
-                    TextEntry::make('customer.npwp_16')->label('Buyer NPWP')->fontFamily(FontFamily::Mono)->placeholder('-'),
-                    TextEntry::make('customer.nitku_22')->label('Buyer NITKU')->fontFamily(FontFamily::Mono)->placeholder('-'),
+                    TextEntry::make('salesRep.name')->label('Sales rep')->placeholder(__('-')),
+                    TextEntry::make('customer.npwp_16')->label('Buyer NPWP')->fontFamily(FontFamily::Mono)->placeholder(__('-')),
+                    TextEntry::make('customer.nitku_22')->label('Buyer NITKU')->fontFamily(FontFamily::Mono)->placeholder(__('-')),
                     TextEntry::make('nsfp_status')->label('Coretax')->badge(),
-                    TextEntry::make('finalized_at')->label('Finalized')->dateTime('d M Y H:i')->placeholder('Draft'),
+                    TextEntry::make('finalized_at')->label('Finalized')->dateTime('d M Y H:i')->placeholder(__('Draft')),
                 ]),
 
             Section::make('Lines')
@@ -45,7 +45,7 @@ class InvoiceInfolist
                                 ->label('Product')
                                 ->formatStateUsing(fn ($state, $record) => "{$record->product->sku} · {$state}")
                                 ->columnSpan(2),
-                            TextEntry::make('batch.dot_code')->label('DOT')->fontFamily(FontFamily::Mono)->placeholder('-'),
+                            TextEntry::make('batch.dot_code')->label('DOT')->fontFamily(FontFamily::Mono)->placeholder(__('-')),
                             TextEntry::make('qty')->label('Qty')->extraAttributes(['class' => 'kairos-num']),
                             Money::entry('unit_price', 'Unit price'),
                             Money::entry('line_total', 'Amount'),
@@ -59,7 +59,7 @@ class InvoiceInfolist
                             ->label('Terbilang')
                             ->state(fn (Invoice $record) => ucfirst(app(TerbilangService::class)->spell((string) $record->grand_total)))
                             ->extraAttributes(['style' => 'font-style: italic']),
-                        TextEntry::make('notes')->placeholder('No notes'),
+                        TextEntry::make('notes')->placeholder(__('No notes')),
                         TextEntry::make('warnings_json')
                             ->label('Checks')
                             ->visible(fn (Invoice $record) => filled($record->warnings_json))

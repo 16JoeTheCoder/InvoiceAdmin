@@ -30,6 +30,8 @@ use UnitEnum;
 
 class InputVatRecordResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'ppn_netting';
@@ -68,7 +70,7 @@ class InputVatRecordResource extends Resource
                 ->afterStateUpdated(fn (Set $set, $state) => $state ? $set('period', substr((string) $state, 0, 7)) : null),
             TextInput::make('period')
                 ->label('Masa pajak')
-                ->placeholder('YYYY-MM')
+                ->placeholder(__('YYYY-MM'))
                 ->default(now()->format('Y-m'))
                 ->required()
                 ->regex('/^\d{4}-(0[1-9]|1[0-2])$/')
@@ -121,8 +123,8 @@ class InputVatRecordResource extends Resource
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])])
-            ->emptyStateHeading('No input VAT recorded')
-            ->emptyStateDescription('Record faktur masukan and PIB so the PPN summary can net them against output VAT.');
+            ->emptyStateHeading(__('No input VAT recorded'))
+            ->emptyStateDescription(__('Record faktur masukan and PIB so the PPN summary can net them against output VAT.'));
     }
 
     public static function getPages(): array

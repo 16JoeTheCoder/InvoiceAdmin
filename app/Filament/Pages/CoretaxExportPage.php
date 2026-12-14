@@ -29,6 +29,8 @@ use UnitEnum;
 
 class CoretaxExportPage extends Page implements HasTable
 {
+    use \App\Filament\Concerns\TranslatesPageLabels;
+
     use HasModuleToggle;
     use InteractsWithTable;
 
@@ -82,7 +84,7 @@ class CoretaxExportPage extends Page implements HasTable
                         'exported' => 'info',
                         default => 'gray',
                     }),
-                TextColumn::make('nsfp_number')->label('No. Faktur')->fontFamily('mono')->placeholder('—')->toggleable(),
+                TextColumn::make('nsfp_number')->label('No. Faktur')->fontFamily('mono')->placeholder(__('—'))->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('nsfp_status')->label('NSFP status')->options(self::NSFP_STATUSES)->default('unexported'),
@@ -113,7 +115,7 @@ class CoretaxExportPage extends Page implements HasTable
                 BulkAction::make('recordNsfp')
                     ->label('Record NSFP numbers')
                     ->icon(Heroicon::OutlinedCheckBadge)
-                    ->modalDescription('Enter the 17-digit Nomor Seri Faktur Pajak assigned by Coretax after upload.')
+                    ->modalDescription(__('Enter the 17-digit Nomor Seri Faktur Pajak assigned by Coretax after upload.'))
                     ->fillForm(fn (Collection $records) => [
                         'rows' => $records->map(fn (Invoice $i) => ['invoice_id' => $i->id, 'nsfp_number' => $i->nsfp_number])->values()->all(),
                     ])
@@ -153,8 +155,8 @@ class CoretaxExportPage extends Page implements HasTable
                         Notification::make()->title("Recorded {$count} NSFP number(s)")->success()->send();
                     }),
             ])
-            ->emptyStateHeading('No faktur waiting for Coretax')
-            ->emptyStateDescription('Finalized taxable invoices appear here until they are exported and uploaded.')
+            ->emptyStateHeading(__('No faktur waiting for Coretax'))
+            ->emptyStateDescription(__('Finalized taxable invoices appear here until they are exported and uploaded.'))
             ->emptyStateIcon(Heroicon::OutlinedDocumentCheck)
             ->emptyStateActions([
                 Action::make('invoices')

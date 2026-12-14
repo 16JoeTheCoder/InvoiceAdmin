@@ -21,6 +21,8 @@ use Filament\Support\Icons\Heroicon;
 /** @property-read Schema $form */
 class CompanySettingsPage extends Page implements HasSchemas
 {
+    use \App\Filament\Concerns\TranslatesPageLabels;
+
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->hasRole('Super Admin');
@@ -85,7 +87,7 @@ class CompanySettingsPage extends Page implements HasSchemas
                 Section::make('Bank account on invoices')
                     ->columns(3)
                     ->schema([
-                        TextInput::make('bank_name')->label('Bank')->placeholder('BCA')->maxLength(100),
+                        TextInput::make('bank_name')->label('Bank')->placeholder(__('BCA'))->maxLength(100),
                         TextInput::make('bank_account')->label('Account number')->maxLength(50)->extraInputAttributes(['class' => 'kairos-code']),
                         TextInput::make('bank_holder')->label('Account holder')->maxLength(255),
                     ]),

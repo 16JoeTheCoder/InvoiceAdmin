@@ -33,9 +33,9 @@ class PurchaseOrdersTable
                 TextColumn::make('status')->badge()->sortable(),
                 IconColumn::make('is_import')->label('Import')->boolean()->toggleable(),
                 TextColumn::make('order_date')->date('d M Y')->sortable(),
-                TextColumn::make('expected_date')->date('d M Y')->sortable()->placeholder('-')->toggleable(),
+                TextColumn::make('expected_date')->date('d M Y')->sortable()->placeholder(__('-'))->toggleable(),
                 Money::column('grand_total', 'Total'),
-                TextColumn::make('received_at')->dateTime('d M Y')->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('received_at')->dateTime('d M Y')->placeholder(__('-'))->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')->options(PurchaseOrderStatus::class),
@@ -53,7 +53,7 @@ class PurchaseOrdersTable
                 ]),
             ])
             ->emptyStateHeading(new HtmlString('<span data-gsap="split">No purchase orders yet</span>'))
-            ->emptyStateDescription('Raise a PO to Kumho or a local vendor; receiving it puts stock on the shelf and updates cost.')
+            ->emptyStateDescription(__('Raise a PO to Kumho or a local vendor; receiving it puts stock on the shelf and updates cost.'))
             ->emptyStateActions([
                 Action::make('createFirst')->label('Create first purchase order')->url(fn () => PurchaseOrderResource::getUrl('create'))->icon(Heroicon::OutlinedPlus),
             ]);

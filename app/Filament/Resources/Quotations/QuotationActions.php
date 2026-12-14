@@ -41,7 +41,7 @@ final class QuotationActions
             ->icon(Heroicon::OutlinedClipboardDocumentCheck)
             ->visible(fn (Quotation $record) => in_array($record->status, self::OPEN, true))
             ->requiresConfirmation()
-            ->modalDescription('Copies every line into a new open sales order and marks this quotation converted.')
+            ->modalDescription(__('Copies every line into a new open sales order and marks this quotation converted.'))
             ->action(function (Quotation $record, Action $action) {
                 try {
                     $so = app(CommercialFlowService::class)->convertQuotationToSalesOrder($record);
@@ -62,8 +62,8 @@ final class QuotationActions
             ->icon(Heroicon::OutlinedDocumentCurrencyDollar)
             ->visible(fn (Quotation $record) => in_array($record->status, self::OPEN, true))
             ->schema([SalesOrderActions::modeField()])
-            ->modalDescription('Creates a sales order and an invoice from this quotation in one step.')
-            ->modalSubmitActionLabel('Convert')
+            ->modalDescription(__('Creates a sales order and an invoice from this quotation in one step.'))
+            ->modalSubmitActionLabel(__('Convert'))
             ->action(function (Quotation $record, array $data, $livewire) {
                 try {
                     $so = app(CommercialFlowService::class)->convertQuotationToSalesOrder($record);

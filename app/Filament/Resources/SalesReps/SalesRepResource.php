@@ -21,6 +21,8 @@ use UnitEnum;
 
 class SalesRepResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'sales_commissions';

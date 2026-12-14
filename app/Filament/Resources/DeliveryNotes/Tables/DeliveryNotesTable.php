@@ -31,8 +31,8 @@ class DeliveryNotesTable
                     ->url(fn (DeliveryNote $record) => InvoiceResource::getUrl('view', ['record' => $record->invoice_id])),
                 TextColumn::make('invoice.customer.name')->label('Customer')->searchable()->limit(40),
                 TextColumn::make('delivery_date')->label('Delivery')->date('d M Y')->sortable(),
-                TextColumn::make('driver_name')->label('Driver')->placeholder('-'),
-                TextColumn::make('vehicle_plate')->label('Plate')->fontFamily(FontFamily::Mono)->placeholder('-'),
+                TextColumn::make('driver_name')->label('Driver')->placeholder(__('-')),
+                TextColumn::make('vehicle_plate')->label('Plate')->fontFamily(FontFamily::Mono)->placeholder(__('-')),
                 TextColumn::make('status')
                     ->badge()
                     ->formatStateUsing(fn (string $state) => DeliveryNoteResource::STATUSES[$state] ?? $state)
@@ -56,8 +56,8 @@ class DeliveryNotesTable
                     )),
                 EditAction::make()->slideOver()->extraModalWindowAttributes(['data-gsap' => 'drawer']),
             ])
-            ->emptyStateHeading('No Surat Jalan yet')
-            ->emptyStateDescription('Generate one from a finalized invoice to print the delivery note for the driver.')
+            ->emptyStateHeading(__('No Surat Jalan yet'))
+            ->emptyStateDescription(__('Generate one from a finalized invoice to print the delivery note for the driver.'))
             ->emptyStateActions([
                 Action::make('openInvoices')
                     ->label('Go to invoices')

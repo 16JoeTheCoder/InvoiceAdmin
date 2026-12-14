@@ -24,7 +24,7 @@ class PaymentsRelationManager extends RelationManager
             ->headerActions([
                 InvoiceActions::recordPayment()->record(fn () => $this->getOwnerRecord()),
             ])
-            ->emptyStateHeading('No payments yet')
-            ->emptyStateDescription('Record a transfer, cash or giro payment against this invoice.');
+            ->emptyStateHeading(__('No payments yet'))
+            ->emptyStateDescription(__('Record a transfer, cash or giro payment against this invoice.'));
     }
 }

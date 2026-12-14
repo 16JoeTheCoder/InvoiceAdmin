@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 class ProductBatchResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'dot_batch_tracking';

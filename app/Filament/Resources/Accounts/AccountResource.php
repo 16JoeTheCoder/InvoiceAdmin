@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class AccountResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'double_entry_gl';
@@ -66,7 +68,7 @@ class AccountResource extends Resource
             TextInput::make('code')
                 ->required()
                 ->regex('/^\d-\d{4}$/')
-                ->helperText('Format 1-1100')
+                ->helperText(__('Format 1-1100'))
                 ->unique(ignoreRecord: true)
                 ->disabled(fn (?Account $record) => (bool) $record?->is_system),
             TextInput::make('name')->required()->maxLength(255),
@@ -75,7 +77,7 @@ class AccountResource extends Resource
                 ->required()
                 ->native(false)
                 ->disabled(fn (?Account $record) => (bool) $record?->is_system),
-            TextInput::make('subtype')->maxLength(50)->placeholder('operating, bank, tax…'),
+            TextInput::make('subtype')->maxLength(50)->placeholder(__('operating, bank, tax…')),
             Select::make('parent_id')
                 ->label('Parent account')
                 ->relationship('parent', 'name', fn (Builder $query) => $query->orderBy('code'))
@@ -126,8 +128,8 @@ class AccountResource extends Resource
                 EditAction::make(),
                 DeleteAction::make()->visible(fn (Account $record) => ! $record->is_system && ! $record->lines()->exists()),
             ])
-            ->emptyStateHeading('No accounts yet')
-            ->emptyStateDescription('Load the standard SAK-EMKM chart, then add your own accounts.');
+            ->emptyStateHeading(__('No accounts yet'))
+            ->emptyStateDescription(__('Load the standard SAK-EMKM chart, then add your own accounts.'));
     }
 
     public static function getPages(): array

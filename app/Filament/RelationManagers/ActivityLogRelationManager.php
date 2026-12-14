@@ -42,16 +42,16 @@ class ActivityLogRelationManager extends RelationManager
                     default => 'gray',
                 }),
                 TextColumn::make('description')->wrap(),
-                TextColumn::make('causer.name')->label('By')->placeholder('System'),
+                TextColumn::make('causer.name')->label('By')->placeholder(__('System')),
                 TextColumn::make('changes')
                     ->label('Changed')
                     ->state(fn (Activity $record) => implode(', ', array_keys((array) ($record->changes()->get('attributes') ?? []))))
-                    ->placeholder('-')
+                    ->placeholder(__('-'))
                     ->wrap()
                     ->limit(80),
             ])
             ->paginated([10, 25])
-            ->emptyStateHeading('No activity yet')
-            ->emptyStateDescription('Edits, status changes and payments will appear here.');
+            ->emptyStateHeading(__('No activity yet'))
+            ->emptyStateDescription(__('Edits, status changes and payments will appear here.'));
     }
 }

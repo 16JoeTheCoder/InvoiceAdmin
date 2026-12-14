@@ -15,7 +15,8 @@ class ModuleRegistry implements ModuleRegistryInterface
 
     public function isEnabled(string $key): bool
     {
-        return $this->states()[$key] ?? true;
+        // Not synced yet: fall back to the module's catalogue default (API access starts off).
+        return $this->states()[$key] ?? (bool) (ModuleCatalog::definitions()[$key]['default'] ?? true);
     }
 
     public function toggle(string $key, ?bool $enabled = null): bool
@@ -35,7 +36,7 @@ class ModuleRegistry implements ModuleRegistryInterface
     {
         $this->sync();
         foreach (ErpModule::query()->where('is_core', false)->get() as $module) {
-            $on = $preset === ModuleCatalog::PRESET_FULL || in_array($module->key, ModuleCatalog::MINIMAL_KEYS, true);
+            $on = in_array($module->key, ModuleCatalog::presetKeys($preset), true);
             $module->update(['is_enabled' => $on]);
         }
         $this->states = null;
@@ -62,7 +63,7 @@ class ModuleRegistry implements ModuleRegistryInterface
                 'name' => $def['name'],
                 'category' => $def['category'],
                 'description' => $def['description'],
-                'is_enabled' => true,
+                'is_enabled' => $def['default'] ?? true,
                 'is_core' => false,
                 'sort_order' => $order,
                 'settings_json' => ['depends_on' => $def['depends_on']],

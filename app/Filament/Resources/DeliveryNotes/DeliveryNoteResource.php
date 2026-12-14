@@ -20,6 +20,8 @@ use UnitEnum;
 
 class DeliveryNoteResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'surat_jalan';

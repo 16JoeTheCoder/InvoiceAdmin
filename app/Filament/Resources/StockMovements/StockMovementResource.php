@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class StockMovementResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = StockMovement::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
@@ -73,8 +75,8 @@ class StockMovementResource extends Resource
                 TextColumn::make('reference_id')
                     ->label('Reference')
                     ->state(fn (StockMovement $record) => self::referenceLabel($record))
-                    ->placeholder('-'),
-                TextColumn::make('batch.dot_code')->label('DOT')->fontFamily(FontFamily::Mono)->placeholder('-')->toggleable(),
+                    ->placeholder(__('-')),
+                TextColumn::make('batch.dot_code')->label('DOT')->fontFamily(FontFamily::Mono)->placeholder(__('-'))->toggleable(),
                 TextColumn::make('note')->limit(40)->toggleable(),
                 TextColumn::make('creator.name')->label('By')->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -82,8 +84,8 @@ class StockMovementResource extends Resource
                 SelectFilter::make('type')->options(StockMovementType::class)->multiple(),
                 SelectFilter::make('warehouse_id')->label('Warehouse')->relationship('warehouse', 'name'),
             ])
-            ->emptyStateHeading('No stock movements yet')
-            ->emptyStateDescription('Movements appear here when goods are received, invoiced, transferred or counted.')
+            ->emptyStateHeading(__('No stock movements yet'))
+            ->emptyStateDescription(__('Movements appear here when goods are received, invoiced, transferred or counted.'))
             ->emptyStateActions([
                 Action::make('receiveFirst')->label('Raise a purchase order')->icon(Heroicon::OutlinedPlus)
                     ->url(fn () => PurchaseOrderResource::getUrl('create'))

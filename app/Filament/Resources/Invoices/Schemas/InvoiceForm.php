@@ -137,7 +137,7 @@ class InvoiceForm
                                 ->columnSpan(5),
                             Select::make('batch_id')
                                 ->label('DOT batch')
-                                ->placeholder('Oldest first')
+                                ->placeholder(__('Oldest first'))
                                 ->options(fn (Get $get) => self::batchOptions($get('product_id'), $get('../../warehouse_id')))
                                 ->visible(fn () => $modules->isEnabled('dot_batch_tracking'))
                                 ->native(false)
@@ -186,7 +186,7 @@ class InvoiceForm
                         ->live(debounce: 400),
                     TextInput::make('target_total')
                         ->label('Final price (payable)')
-                        ->helperText('Optional. Overrides the invoice discount.')
+                        ->helperText(__('Optional. Overrides the invoice discount.'))
                         ->numeric()->minValue(0)->prefix('Rp')
                         ->live(debounce: 500),
                     Toggle::make('price_includes_tax')
@@ -196,13 +196,13 @@ class InvoiceForm
                     Select::make('document_template_id')
                         ->label('Print template')
                         ->options(fn () => DocumentTemplate::query()->where('type', 'invoice')->orderByDesc('is_default')->pluck('name', 'id'))
-                        ->placeholder('Default template')
+                        ->placeholder(__('Default template'))
                         ->native(false)
                         ->columnSpan(2),
                 ]),
 
             Grid::make(2)->schema([
-                Textarea::make('notes')->rows(4)->helperText('Prints under Notes, one bullet per line.'),
+                Textarea::make('notes')->rows(4)->helperText(__('Prints under Notes, one bullet per line.')),
                 Html::make(fn (Get $get) => self::totalsHtml($get)),
             ]),
 
@@ -233,7 +233,7 @@ class InvoiceForm
         return MoneyMath::round($customer?->type === 'b2c' ? $product->sell_price_b2c : $product->sell_price_b2b);
     }
 
-    private static function dueDate(mixed $issueDate, Customer $customer): string
+    public static function dueDate(mixed $issueDate, Customer $customer): string
     {
         return Carbon::parse($issueDate ?: today())->addDays((int) $customer->payment_terms_days)->toDateString();
     }

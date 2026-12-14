@@ -47,11 +47,11 @@ class ProductForm
                     ->columns(2)
                     ->schema([
                         TextInput::make('tire_size')
-                            ->placeholder('205/55R16')
+                            ->placeholder(__('205/55R16'))
                             ->regex('/^\d{3}\/\d{2}Z?R\d{2}(\.\d)?C?$/i')
                             ->validationMessages(['regex' => 'Use the sidewall format, e.g. 205/55R16.']),
-                        TextInput::make('load_speed_index')->label('Load / speed index')->placeholder('91V')->maxLength(8),
-                        TextInput::make('hs_code')->label('HS code')->placeholder('4011.10.00'),
+                        TextInput::make('load_speed_index')->label('Load / speed index')->placeholder(__('91V'))->maxLength(8),
+                        TextInput::make('hs_code')->label('HS code')->placeholder(__('4011.10.00')),
                         TextInput::make('weight_kg')->label('Weight')->numeric()->suffix('kg')->default(0),
                     ]),
                 Section::make('Pricing')

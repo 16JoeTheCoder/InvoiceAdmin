@@ -24,7 +24,11 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use App\Http\Controllers\PaletteController;
 use App\Http\Middleware\NoIndex;
+use Illuminate\Support\Facades\Route;
+use App\Http\Middleware\SetLocale;
+use App\Support\ThemeCatalog;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -42,22 +46,25 @@ class AdminPanelProvider extends PanelProvider
             ->spa()
             ->brandName('Kairos ERP')
             ->font('IBM Plex Sans')
-            ->colors(fn (): array => $this->brandColors())
+            ->colors(fn (): array => ThemeCatalog::filamentColors())
             ->darkMode()
             ->defaultThemeMode(ThemeMode::tryFrom((string) $this->ui()?->default_theme_mode) ?? ThemeMode::System)
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->maxContentWidth(Width::Full)
             ->sidebarCollapsibleOnDesktop()
-            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->unsavedChangesAlerts()
-            ->navigationGroups(array_map(
-                fn (string $group) => NavigationGroup::make($group)
-                    ->label(($this->ui()?->navigation_labels_json[$group] ?? null) ?: $group)
+            // Keyed by the English group name, so resources still match when the label is translated or renamed.
+            ->navigationGroups(collect(NavGroup::all())->mapWithKeys(fn (string $group) => [
+                $group => NavigationGroup::make(fn (): string => ($this->ui()?->navigation_labels_json[$group] ?? null) ?: __($group))
                     ->collapsible(),
-                NavGroup::all(),
-            ))
+            ])->all())
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('filament.hooks.brand-tokens')->render())
-            ->renderHook(PanelsRenderHook::BODY_END, fn (): string => Blade::render("@vite('resources/js/kairos-motion.js')"))
+            ->globalSearch(false) // Ctrl+K opens the command palette instead
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => view('filament.hooks.palette-trigger')->render().view('filament.hooks.preferences')->render())
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): string => view('filament.hooks.palette')->render().Blade::render("@vite(['resources/js/kairos-motion.js', 'resources/js/kairos-palette.js'])"))
+            ->authenticatedRoutes(function (): void {
+                Route::get('palette', PaletteController::class)->middleware('throttle:120,1')->name('palette');
+            })
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
@@ -73,10 +80,12 @@ class AdminPanelProvider extends PanelProvider
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 AuthenticateSession::class,
+                SetLocale::class,
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
                 NoIndex::class,
             ])
+            ->persistentMiddleware([SetLocale::class])
             ->authMiddleware([
                 Authenticate::class,
             ]);
@@ -95,21 +104,5 @@ class AdminPanelProvider extends PanelProvider
         }
 
         return $this->uiPreference;
-    }
-
-    /** @return array<string, mixed> */
-    protected function brandColors(): array
-    {
-        $primary = $this->ui()?->brand_primary_hex ?: '#2F5BEA';
-        $accent = $this->ui()?->brand_accent_hex ?: '#0E9F6E';
-
-        return [
-            'primary' => Color::hex($primary),
-            'success' => Color::hex($accent),
-            'gray' => Color::Slate,
-            'info' => Color::Sky,
-            'warning' => Color::Amber,
-            'danger' => Color::Rose,
-        ];
     }
 }

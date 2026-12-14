@@ -38,7 +38,7 @@ class ListDocumentTemplates extends ListRecords
                     $this->redirect(DocumentTemplateResource::getUrl('edit', ['record' => $t]), navigate: true);
                 }),
             Action::make('importXlsx')->label('Import from Excel')->icon(Heroicon::OutlinedTableCells)->color('gray')
-                ->modalDescription('Upload an .xlsx invoice design. Write {{number}}, {{date}}, {{customer.name}}, {{grand_total}} and so on in the cells; the row with {{item.description}} repeats for every line. From Google Sheets: File → Download → Microsoft Excel.')
+                ->modalDescription(__('Upload an .xlsx invoice design. Write {{number}}, {{date}}, {{customer.name}}, {{grand_total}} and so on in the cells; the row with {{item.description}} repeats for every line. From Google Sheets: File → Download → Microsoft Excel.'))
                 ->schema([
                     TextInput::make('name')->required()->maxLength(100),
                     Select::make('type')->options(['invoice' => 'Invoice', 'surat_jalan' => 'Surat jalan'])->default('invoice')->required()->native(false),

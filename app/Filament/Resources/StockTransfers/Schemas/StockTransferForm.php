@@ -30,7 +30,7 @@ class StockTransferForm
                     ->schema([
                         TextInput::make('number')
                             ->label('Number')
-                            ->placeholder('Assigned on save')
+                            ->placeholder(__('Assigned on save'))
                             ->disabled()
                             ->dehydrated(false),
                         Select::make('from_warehouse_id')
@@ -76,7 +76,7 @@ class StockTransferForm
                                         ->columnSpan(3),
                                     Select::make('batch_id')
                                         ->label('DOT batch')
-                                        ->placeholder('Any')
+                                        ->placeholder(__('Any'))
                                         ->options(fn (Get $get) => self::batchOptions($get('product_id'), $get('../../from_warehouse_id')))
                                         ->visible(fn () => app(ModuleRegistryInterface::class)->isEnabled('dot_batch_tracking'))
                                         ->live()

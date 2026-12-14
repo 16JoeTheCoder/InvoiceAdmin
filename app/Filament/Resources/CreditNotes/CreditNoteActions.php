@@ -21,7 +21,7 @@ final class CreditNoteActions
             ->color('primary')
             ->visible(fn (CreditNote $record) => $record->status === 'draft')
             ->requiresConfirmation()
-            ->modalDescription('Restocks the returned goods, posts the reversal journal and credits the invoice balance. This cannot be edited afterwards.')
+            ->modalDescription(__('Restocks the returned goods, posts the reversal journal and credits the invoice balance. This cannot be edited afterwards.'))
             ->action(function (CreditNote $record, Action $action) {
                 try {
                     $cn = app(CommercialFlowService::class)->postCreditNote($record);

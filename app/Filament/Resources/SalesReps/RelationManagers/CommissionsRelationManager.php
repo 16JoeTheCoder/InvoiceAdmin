@@ -59,8 +59,8 @@ class CommissionsRelationManager extends RelationManager
                         ->deselectRecordsAfterCompletion(),
                 ]),
             ])
-            ->emptyStateHeading('No commissions for this filter')
-            ->emptyStateDescription('Commissions accrue when this rep\'s invoices are fully paid.');
+            ->emptyStateHeading(__('No commissions for this filter'))
+            ->emptyStateDescription(__('Commissions accrue when this rep\'s invoices are fully paid.'));
     }
 
     /** @param Collection<int, CommissionLedger> $records */

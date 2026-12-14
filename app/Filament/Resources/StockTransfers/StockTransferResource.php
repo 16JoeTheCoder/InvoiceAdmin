@@ -30,6 +30,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class StockTransferResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'stock_transfers';
@@ -94,7 +96,7 @@ class StockTransferResource extends Resource
                 ->color('primary')
                 ->visible(fn (StockTransfer $record) => $record->status === 'draft')
                 ->requiresConfirmation()
-                ->modalDescription('Stock leaves the source warehouse now and is held in transit.')
+                ->modalDescription(__('Stock leaves the source warehouse now and is held in transit.'))
                 ->action(fn (StockTransfer $record) => static::runStage($record, 'ship', 'Transfer shipped')),
             Action::make('receive')
                 ->label('Receive')
@@ -102,7 +104,7 @@ class StockTransferResource extends Resource
                 ->color('success')
                 ->visible(fn (StockTransfer $record) => $record->status === 'in_transit')
                 ->requiresConfirmation()
-                ->modalDescription('Stock is added to the destination warehouse.')
+                ->modalDescription(__('Stock is added to the destination warehouse.'))
                 ->action(function (StockTransfer $record, $livewire) {
                     if (static::runStage($record, 'receive', 'Transfer received')) {
                         $livewire->dispatch('kairos:celebrate');

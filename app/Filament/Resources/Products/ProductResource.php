@@ -22,6 +22,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = Product::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;

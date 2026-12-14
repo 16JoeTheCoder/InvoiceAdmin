@@ -31,7 +31,7 @@ class PriceListsTable
                 ActionGroup::make([EditAction::make(), PriceListActions::fill(), PriceListActions::pdf()]),
             ])
             ->emptyStateHeading(new HtmlString('<span data-gsap="split">No price lists yet</span>'))
-            ->emptyStateDescription('Create OEM, Distributor, Gold Dealer and Retail tiers, then assign them to customers.')
+            ->emptyStateDescription(__('Create OEM, Distributor, Gold Dealer and Retail tiers, then assign them to customers.'))
             ->emptyStateActions([CreateAction::make()->label('Create first price list')]);
     }
 }

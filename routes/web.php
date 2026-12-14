@@ -13,6 +13,8 @@ Route::middleware('throttle:10,1')->group(function () {
 });
 
 // Signed-in printing: template previews and one-PDF print packs.
+Route::post('/admin/prefs', App\Http\Controllers\PreferenceController::class)->middleware(['auth', 'throttle:30,1'])->name('kairos.prefs');
+
 Route::middleware(['auth', 'throttle:60,1'])->prefix('admin/print')->group(function () {
     Route::get('templates/{template}', [App\Http\Controllers\DocumentController::class, 'preview'])->name('kairos.templates.preview');
     Route::get('invoices/{invoice}', [App\Http\Controllers\DocumentController::class, 'invoice'])->name('kairos.invoices.print');

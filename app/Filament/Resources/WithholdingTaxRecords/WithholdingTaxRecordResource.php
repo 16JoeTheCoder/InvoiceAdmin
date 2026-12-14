@@ -33,6 +33,8 @@ use UnitEnum;
 
 class WithholdingTaxRecordResource extends Resource
 {
+    use \App\Filament\Concerns\TranslatesResourceLabels;
+
     use HasModuleToggle;
 
     protected static ?string $moduleKey = 'coretax_bppu';
@@ -121,7 +123,7 @@ class WithholdingTaxRecordResource extends Resource
             TextInput::make('rate')->label('Rate')->numeric()->minValue(0.01)->suffix('%')->default('2')->required()
                 ->live(onBlur: true)->afterStateUpdated($recalc),
             TextInput::make('pph_amount')->label('PPh withheld')->numeric()->prefix('Rp')->required()
-                ->helperText('DPP × rate, rounded to the rupiah cent.'),
+                ->helperText(__('DPP × rate, rounded to the rupiah cent.')),
             Select::make('document_type')
                 ->options(['Invoice' => 'Invoice', 'Contract' => 'Contract', 'Other' => 'Other'])
                 ->default('Invoice')
@@ -152,7 +154,7 @@ class WithholdingTaxRecordResource extends Resource
                         'exported' => 'info',
                         default => 'gray',
                     }),
-                TextColumn::make('bupot_number')->label('No. Bupot')->fontFamily('mono')->placeholder('—'),
+                TextColumn::make('bupot_number')->label('No. Bupot')->fontFamily('mono')->placeholder(__('—')),
             ])
             ->filters([
                 SelectFilter::make('period')->label('Masa pajak')
@@ -185,8 +187,8 @@ class WithholdingTaxRecordResource extends Resource
                     DeleteBulkAction::make(),
                 ]),
             ])
-            ->emptyStateHeading('No withholding tax yet')
-            ->emptyStateDescription('PPh 23 and 4(2) withheld on expenses and vendor bills appear here, ready for e-Bupot.');
+            ->emptyStateHeading(__('No withholding tax yet'))
+            ->emptyStateDescription(__('PPh 23 and 4(2) withheld on expenses and vendor bills appear here, ready for e-Bupot.'));
     }
 
     public static function exportBppu(Collection $records)

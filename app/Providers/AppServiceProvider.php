@@ -18,6 +18,14 @@ use App\Services\JournalEngineService;
 use App\Services\ModuleRegistry;
 use App\Services\StockLedgerService;
 use App\Services\TaxCalculatorService;
+use App\Support\I18n\TranslatedNotification;
+use App\Support\I18n\TranslatedSection;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Section;
+use Filament\Tables\Columns\Column;
+use Filament\Tables\Filters\BaseFilter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 
@@ -38,5 +46,19 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading(! $this->app->isProduction());
+
+        // ID/EN interface: every label, section and notification goes through lang/<locale>.json.
+        // English strings are the keys, so an untranslated string simply stays English.
+        $this->app->bind(Section::class, TranslatedSection::class);
+        $this->app->bind(Notification::class, TranslatedNotification::class);
+        $translate = function ($component): void {
+            if (method_exists($component, 'translateLabel')) {
+                $component->translateLabel();
+            }
+        };
+        Component::configureUsing($translate);
+        Column::configureUsing($translate);
+        BaseFilter::configureUsing($translate);
+        Action::configureUsing($translate);
     }
 }

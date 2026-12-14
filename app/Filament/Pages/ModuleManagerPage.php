@@ -15,6 +15,8 @@ use Livewire\Attributes\Url;
 
 class ModuleManagerPage extends Page
 {
+    use \App\Filament\Concerns\TranslatesPageLabels;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
     protected static string|\UnitEnum|null $navigationGroup = NavGroup::SETTINGS;
@@ -50,6 +52,7 @@ class ModuleManagerPage extends Page
         'ppn_netting' => 'Adds the Input VAT register and Tax summary.',
         'backup_manager' => 'Adds the Backup manager page.',
         'custom_fields' => 'Adds Custom fields to products, customers, invoices and expenses.',
+        'api_access' => 'Adds API keys under Studio & Settings, a read-only REST API and an MCP endpoint for AI assistants.',
     ];
 
     #[Url]
@@ -88,9 +91,9 @@ class ModuleManagerPage extends Page
             $registry->toggle($k, $enable);
         }
 
-        $names = array_map(fn ($k) => ModuleCatalog::definitions()[$k]['name'], $changed);
+        $names = array_map(fn ($k) => __(ModuleCatalog::definitions()[$k]['name']), $changed);
         Notification::make()
-            ->title(($enable ? 'Enabled ' : 'Disabled ').implode(', ', $names))
+            ->title(__($enable ? 'Switched on: :names' : 'Switched off: :names', ['names' => implode(', ', $names)]))
             ->success()
             ->send();
 
@@ -99,11 +102,15 @@ class ModuleManagerPage extends Page
 
     public function applyPreset(string $preset): void
     {
-        abort_unless(in_array($preset, [ModuleCatalog::PRESET_FULL, ModuleCatalog::PRESET_MINIMAL], true), 404);
+        abort_unless(in_array($preset, ModuleCatalog::presets(), true), 404);
         app(ModuleRegistryInterface::class)->applyPreset($preset);
 
         Notification::make()
-            ->title($preset === ModuleCatalog::PRESET_FULL ? 'Full Enterprise ERP enabled' : 'Minimal mode enabled')
+            ->title(match ($preset) {
+                ModuleCatalog::PRESET_FULL => __('Full Enterprise ERP enabled'),
+                ModuleCatalog::PRESET_ESSENTIALS => __('Essentials enabled'),
+                default => __('Minimal mode enabled'),
+            })
             ->success()
             ->send();
 

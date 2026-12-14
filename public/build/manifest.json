@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-Be1SDnot.css",
+    "file": "assets/app-kA5UrqwU.css",
     "name": "app",
     "names": [
       "app.css"
@@ -9,7 +9,7 @@
     "isEntry": true
   },
   "resources/css/filament/admin/theme.css": {
-    "file": "assets/theme-KNpWHCUR.css",
+    "file": "assets/theme-LA5KYwAV.css",
     "name": "theme",
     "names": [
       "theme.css"
@@ -27,6 +27,12 @@
     "file": "assets/kairos-motion-3pelybtO.js",
     "name": "kairos-motion",
     "src": "resources/js/kairos-motion.js",
+    "isEntry": true
+  },
+  "resources/js/kairos-palette.js": {
+    "file": "assets/kairos-palette-D4YjsGrJ.js",
+    "name": "kairos-palette",
+    "src": "resources/js/kairos-palette.js",
     "isEntry": true
   }
 }

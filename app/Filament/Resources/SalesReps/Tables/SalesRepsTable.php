@@ -37,7 +37,7 @@ class SalesRepsTable
             ])
             ->recordActions([EditAction::make()])
             ->emptyStateHeading(new HtmlString('<span data-gsap="split">No sales reps yet</span>'))
-            ->emptyStateDescription('Add a rep with a flat or tiered rate; commissions accrue when their invoices are paid.')
+            ->emptyStateDescription(__('Add a rep with a flat or tiered rate; commissions accrue when their invoices are paid.'))
             ->emptyStateActions([CreateAction::make()->label('Add first sales rep')]);
     }
 }
