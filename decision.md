@@ -30,3 +30,5 @@
 - Static files get 1-year browser caching (Filament assets are versioned by ?v=, Vite assets are hashed) and gzip.
 
 - 2026-12-13: Cloudflare A record invoice -> 145.79.14.23 (DNS only, so Hostinger issues SSL). AI visibility: Organization JSON-LD graph, Content-Signal (ai-train=no), sitemap lastmod, Link header to llms.txt. No MCP card / WebMCP / markdown variant: private ERP, not worth it.
+
+- 2026-12-14: First admin via one-time web link (SSH sign-in failed for Josef). Token hash only in storage/app/private, 24h expiry, burns after one use or once any Super Admin exists, throttled, HTTPS-only, noindex. `kairos:admin-setup-link --revoke` kills it.

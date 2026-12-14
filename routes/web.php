@@ -5,3 +5,9 @@ use Illuminate\Support\Facades\Route;
 // Public front: explains what the site is. Everything under /admin stays private (robots.txt + X-Robots-Tag).
 Route::get('/', fn () => response()->view('landing')
     ->header('Link', '</llms.txt>; rel="alternate"; type="text/plain"'))->name('landing');
+
+// One-time first-admin sign-up (token issued by `php artisan kairos:admin-setup-link`).
+Route::middleware('throttle:10,1')->group(function () {
+    Route::get('/setup/{token}', [App\Http\Controllers\AdminSetupController::class, 'show'])->where('token', '[a-f0-9]{48}');
+    Route::post('/setup/{token}', [App\Http\Controllers\AdminSetupController::class, 'store'])->where('token', '[a-f0-9]{48}');
+});
