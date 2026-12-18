@@ -26,7 +26,7 @@ class BackupManagerPage extends Page implements HasTable
 
     protected static ?string $moduleKey = 'backup_manager';
 
-    protected static array $moduleRoles = ['Super Admin'];
+    protected static ?string $modulePermission = 'backups.manage';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCircleStack;
 

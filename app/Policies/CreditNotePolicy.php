@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class CreditNotePolicy extends RolePolicy
+class CreditNotePolicy extends PermissionPolicy
 {
-    protected array $read = ['Sales'];
-
-    protected array $write = ['Finance'];
+    protected string $group = 'invoices';
 }

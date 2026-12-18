@@ -93,3 +93,13 @@ Build choices:
 - New Settings > Users page (Super Admin only): name, email (lower-cased), one role, active, optional password. Users added there are Google-only by default (random unusable password). An admin can't deactivate, delete or change the role of themselves.
 - `active` column on users: a deactivated user fails canAccessPanel at once and loses trusted devices.
 - Public landing page, robots/llms.txt and /api are now behind Access too (whole host gated). API clients would need an Access service token; the API module is off.
+
+## 2026-12-18 Own sign-in, roles matrix, move to erp.kairosjakarta.com
+- Cloudflare Access removed (Josef). The ERP's `/login` is the only gate: password + 2FA, or Google (Socialite). Allow list = active users; nobody is auto-created.
+- Google: unverified emails refused; an account already linked to another Google ID is refused until an admin disconnects it; changing a user's email drops the link. The button needs ID and secret. No forced 2FA set-up for Google sessions.
+- The existing `users.active` column is used (no duplicate `is_active`). `company_settings.access_*` columns are left in place, unused.
+- TrustProxies is `*` (Josef's instruction), for IP/port/scheme only, never the forwarded Host. Consequence: someone hitting the origin IP directly could fake their client IP.
+- Panel at `/`; `/admin/*` 301s. Landing page, sitemap and llms.txt removed; robots disallows everything.
+- Roles: spatie permissions `<group>.<action>`; `Gate::before` for Super Admin. Finance/Warehouse/Sales kept with matching defaults; Staff added. Posting a credit note needs `invoices.void`.
+- Delete guards moved to `getDeleteAuthorizationResponse()`: Filament 5's DeleteAction ignored the old `canDelete()` overrides.
+- Code stays in the old `invoice.` folder on Hostinger; `erp.`'s web root links to it.

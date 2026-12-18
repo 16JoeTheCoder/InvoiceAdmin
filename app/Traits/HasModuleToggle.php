@@ -7,7 +7,8 @@ use App\Contracts\ModuleRegistryInterface;
 /**
  * Attach to every non-core Resource / Page / Widget.
  * The using class declares:  protected static ?string $moduleKey = 'double_entry_gl';
- * and optionally:            protected static array $moduleRoles = ['Finance'];  (Super Admin always passes)
+ * and optionally:            protected static ?string $modulePermission = 'accounting.view';  (Super Admin always passes)
+ * Resources need no $modulePermission: their model policy already asks the roles matrix.
  *
  * Disabled module => hidden from navigation AND canAccess() false (Filament returns 403 on direct URL).
  * Widgets additionally implement:  public static function canView(): bool { return static::isModuleEnabled(); }
@@ -21,21 +22,14 @@ trait HasModuleToggle
             return false;
         }
 
-        return static::passesModuleRoles();
+        return static::passesModulePermission();
     }
 
-    public static function passesModuleRoles(): bool
+    public static function passesModulePermission(): bool
     {
-        $roles = property_exists(static::class, 'moduleRoles') ? static::$moduleRoles : [];
-        if ($roles === []) {
-            return true;
-        }
-        $user = auth()->user();
-        if ($user === null || ! method_exists($user, 'hasAnyRole')) {
-            return false;
-        }
+        $permission = property_exists(static::class, 'modulePermission') ? static::$modulePermission : null;
 
-        return $user->hasAnyRole(['Super Admin', ...$roles]);
+        return $permission === null || (bool) auth()->user()?->can($permission);
     }
 
     public static function shouldRegisterNavigation(array $parameters = []): bool

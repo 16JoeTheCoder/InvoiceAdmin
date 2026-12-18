@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class PurchaseOrderPolicy extends RolePolicy
+class PurchaseOrderPolicy extends PermissionPolicy
 {
-    protected array $read = [];
-
-    protected array $write = ['Warehouse', 'Finance'];
+    protected string $group = 'purchase_orders';
 }

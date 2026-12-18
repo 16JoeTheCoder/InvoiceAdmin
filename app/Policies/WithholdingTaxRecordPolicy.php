@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class WithholdingTaxRecordPolicy extends RolePolicy
+class WithholdingTaxRecordPolicy extends PermissionPolicy
 {
-    protected array $read = [];
-
-    protected array $write = ['Finance'];
+    protected string $group = 'coretax';
 }

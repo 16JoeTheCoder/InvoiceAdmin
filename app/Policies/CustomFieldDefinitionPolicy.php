@@ -2,9 +2,11 @@
 
 namespace App\Policies;
 
-class CustomFieldDefinitionPolicy extends RolePolicy
+class CustomFieldDefinitionPolicy extends PermissionPolicy
 {
-    protected array $read = [];
+    protected string $group = 'settings';
 
-    protected array $write = [];
+    protected array $abilities = [
+        'view' => 'manage', 'create' => 'manage', 'update' => 'manage', 'delete' => 'manage', 'reorder' => 'manage',
+    ];
 }

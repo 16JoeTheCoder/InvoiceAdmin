@@ -191,7 +191,7 @@ class S7StudioTest extends TestCase
         ]);
         $invoice->items()->create(['product_id' => $product->id, 'qty' => 4, 'unit_price' => '2500000.00']);
 
-        $this->actingAs($user)->withSession(['onboarding.prompted' => true])->get('/admin')->assertOk();
+        $this->actingAs($user)->withSession(['onboarding.prompted' => true])->get('/')->assertOk();
 
         Livewire::test(KpiOverviewWidget::class)->assertOk()->assertSee('data-gsap="kpi"', false)->assertSee('Rp 11.100.000');
         Livewire::test(RevenueCogsChartWidget::class)->assertOk();

@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class ProductBatchPolicy extends RolePolicy
+class ProductBatchPolicy extends PermissionPolicy
 {
-    protected array $read = ['Sales', 'Finance'];
-
-    protected array $write = ['Warehouse'];
+    protected string $group = 'stock';
 }

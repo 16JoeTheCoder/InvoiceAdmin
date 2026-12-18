@@ -29,7 +29,7 @@ class UiStudioPage extends Page implements HasSchemas
 
     public static function canAccess(): bool
     {
-        return (bool) auth()->user()?->hasRole('Super Admin');
+        return (bool) auth()->user()?->can('settings.manage');
     }
 
     use InteractsWithSchemas;

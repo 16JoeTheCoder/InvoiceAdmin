@@ -1,8 +1,0 @@
-# Kairos ERP
-
-> Kairos ERP is the private, internal business system of PT Kairos Sukses Sejahtera, a tire importer in North Jakarta, Indonesia. It runs inventory, import batches, invoicing, customer accounts, the general ledger and Indonesian tax records for the company's staff.
-
-This site is not a public shop or service. All data pages require a staff login and are deliberately not open to crawlers.
-
-- [Kairos ERP](https://invoice.kairosjakarta.com/): what this system is
-- [Kairos company website](https://kairosjakarta.com/): products, company information and contact

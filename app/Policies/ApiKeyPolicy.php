@@ -2,5 +2,11 @@
 
 namespace App\Policies;
 
-/** API keys: Super Admin only (passes in RolePolicy::before). */
-class ApiKeyPolicy extends RolePolicy {}
+class ApiKeyPolicy extends PermissionPolicy
+{
+    protected string $group = 'settings';
+
+    protected array $abilities = [
+        'view' => 'manage', 'create' => 'manage', 'update' => 'manage', 'delete' => 'manage', 'reorder' => 'manage',
+    ];
+}

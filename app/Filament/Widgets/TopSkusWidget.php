@@ -14,6 +14,11 @@ use Illuminate\Support\Facades\Route;
 
 class TopSkusWidget extends TableWidget
 {
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->can('dashboard.view');
+    }
+
     protected static ?int $sort = 3;
 
     public function table(Table $table): Table

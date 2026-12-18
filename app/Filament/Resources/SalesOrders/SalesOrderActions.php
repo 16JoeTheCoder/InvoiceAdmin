@@ -38,6 +38,7 @@ final class SalesOrderActions
     public static function convertToInvoice(): Action
     {
         return Action::make('convertToInvoice')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('invoices.create'))
             ->label('Convert to invoice')
             ->icon(Heroicon::OutlinedDocumentCurrencyDollar)
             ->visible(fn (SalesOrder $record) => $record->status === 'open')
@@ -103,6 +104,7 @@ final class SalesOrderActions
     public static function cancel(): Action
     {
         return Action::make('cancel')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('quotations.void'))
             ->label('Cancel order')
             ->icon(Heroicon::OutlinedXCircle)
             ->color('danger')

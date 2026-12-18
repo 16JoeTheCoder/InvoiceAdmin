@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class QuotationPolicy extends RolePolicy
+class QuotationPolicy extends PermissionPolicy
 {
-    protected array $read = [];
-
-    protected array $write = ['Sales', 'Finance'];
+    protected string $group = 'quotations';
 }

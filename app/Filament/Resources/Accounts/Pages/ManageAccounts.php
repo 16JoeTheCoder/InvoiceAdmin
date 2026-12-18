@@ -18,6 +18,7 @@ class ManageAccounts extends ManageRecords
     {
         return [
             Action::make('seedChart')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.create'))
                 ->label('Load standard chart')
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->color('gray')

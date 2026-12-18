@@ -17,6 +17,7 @@ final class PriceListActions
     public static function fill(): Action
     {
         return Action::make('fillFromB2b')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('products.edit'))
             ->label('Fill from B2B price')
             ->icon(Heroicon::OutlinedCalculator)
             ->modalHeading(__('Fill from B2B price minus default discount %'))

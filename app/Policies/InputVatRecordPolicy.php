@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class InputVatRecordPolicy extends RolePolicy
+class InputVatRecordPolicy extends PermissionPolicy
 {
-    protected array $read = [];
-
-    protected array $write = ['Finance'];
+    protected string $group = 'coretax';
 }

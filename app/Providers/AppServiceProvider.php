@@ -33,6 +33,12 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
+use App\Models\User;
+use App\Support\Permissions;
+use DomainException;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -52,8 +58,20 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::preventLazyLoading(! $this->app->isProduction());
 
-        // Signing out behind Cloudflare Access also ends the Access (Google) session.
-        $this->app->bind(\Filament\Auth\Http\Responses\Contracts\LogoutResponse::class, \App\Http\Responses\AccessLogoutResponse::class);
+        // Cloudflare talks HTTPS to visitors: never emit http:// links, signed upload URLs or OAuth callbacks.
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
+
+        // Super Admin passes every check. Everyone else is decided by the Roles & Permissions matrix.
+        Gate::before(fn (User $user): ?bool => $user->hasRole(Permissions::SUPER_ADMIN) ? true : null);
+
+        // The Super Admin role itself can never be removed.
+        Role::deleting(function (Role $role): void {
+            if ($role->name === Permissions::SUPER_ADMIN) {
+                throw new DomainException('The Super Admin role cannot be deleted.');
+            }
+        });
 
         // ID/EN interface: every label, section and notification goes through lang/<locale>.json.
         // English strings are the keys, so an untranslated string simply stays English.

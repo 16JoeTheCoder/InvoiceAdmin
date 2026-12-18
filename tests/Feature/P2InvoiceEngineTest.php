@@ -67,7 +67,7 @@ class P2InvoiceEngineTest extends TestCase
     public function test_print_pack_is_one_pdf_with_three_pages_and_needs_login(): void
     {
         $invoice = $this->draft();
-        $this->get(route('kairos.invoices.print', $invoice))->assertRedirect('/admin/login');
+        $this->get(route('kairos.invoices.print', $invoice))->assertRedirect('/login');
 
         $this->admin();
         $response = $this->get(route('kairos.invoices.print', $invoice));

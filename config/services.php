@@ -28,14 +28,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // Cloudflare Access in front of the ERP: Google sign-in via Access, allowed list = active ERP users.
-    'cloudflare_access' => [
-        'team_domain' => env('CF_ACCESS_TEAM_DOMAIN'), // e.g. builtbyjosef.cloudflareaccess.com
-        'aud' => env('CF_ACCESS_AUD'),                 // the Access application's AUD tag
-        'account_id' => env('CF_ACCESS_ACCOUNT_ID'),
-        'group_id' => env('CF_ACCESS_GROUP_ID'),
-        'group_name' => env('CF_ACCESS_GROUP_NAME', 'erp-users'),
-        'api_token' => env('CF_ACCESS_API_TOKEN'),     // scoped to "Access: Groups Write" only; server .env only
+    // "Continue with Google" (Laravel Socialite). The button shows once both values are set.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI') ?: rtrim((string) env('APP_URL'), '/').'/auth/google/callback',
     ],
 
     'slack' => [

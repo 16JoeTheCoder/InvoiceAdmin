@@ -50,8 +50,6 @@ class VendorBillResource extends Resource
 
     protected static ?string $moduleKey = 'expenses_ap';
 
-    protected static array $moduleRoles = ['Finance'];
-
     protected static ?string $model = VendorBill::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCurrencyDollar;
@@ -275,6 +273,7 @@ class VendorBillResource extends Resource
     {
         return [
             Action::make('approve')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.edit'))
                 ->label('Post')
                 ->icon(Heroicon::OutlinedCheck)
                 ->visible(fn (VendorBill $record) => $record->status === 'draft')
@@ -285,6 +284,7 @@ class VendorBillResource extends Resource
                     Notification::make()->title("{$record->number} posted")->success()->send();
                 }),
             Action::make('pay')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.edit'))
                 ->label('Pay')
                 ->icon(Heroicon::OutlinedBanknotes)
                 ->color('success')
@@ -301,6 +301,7 @@ class VendorBillResource extends Resource
                     Notification::make()->title("Payment recorded on {$record->number}")->success()->send();
                 }),
             Action::make('duplicate')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.create'))
                 ->label('Duplicate for next month')
                 ->icon(Heroicon::OutlinedDocumentDuplicate)
                 ->color('gray')

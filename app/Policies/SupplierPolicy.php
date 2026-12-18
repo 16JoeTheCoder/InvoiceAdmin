@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class SupplierPolicy extends RolePolicy
+class SupplierPolicy extends PermissionPolicy
 {
-    protected array $read = ['Warehouse'];
-
-    protected array $write = ['Finance'];
+    protected string $group = 'purchase_orders';
 }

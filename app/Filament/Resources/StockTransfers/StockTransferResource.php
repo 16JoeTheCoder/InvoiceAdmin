@@ -26,6 +26,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 
 class StockTransferResource extends Resource
@@ -91,6 +92,7 @@ class StockTransferResource extends Resource
     {
         return [
             Action::make('ship')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('stock.edit'))
                 ->label('Ship')
                 ->icon(Heroicon::OutlinedTruck)
                 ->color('primary')
@@ -99,6 +101,7 @@ class StockTransferResource extends Resource
                 ->modalDescription(__('Stock leaves the source warehouse now and is held in transit.'))
                 ->action(fn (StockTransfer $record) => static::runStage($record, 'ship', 'Transfer shipped')),
             Action::make('receive')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('stock.edit'))
                 ->label('Receive')
                 ->icon(Heroicon::OutlinedInboxArrowDown)
                 ->color('success')
@@ -111,6 +114,7 @@ class StockTransferResource extends Resource
                     }
                 }),
             Action::make('cancel')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('stock.void'))
                 ->label('Cancel')
                 ->icon(Heroicon::OutlinedXCircle)
                 ->color('danger')
@@ -170,9 +174,11 @@ class StockTransferResource extends Resource
         return $record->status === 'draft' && parent::canEdit($record);
     }
 
-    public static function canDelete(Model $record): bool
+    public static function getDeleteAuthorizationResponse(Model $record): Response
     {
-        return $record->status === 'draft' && parent::canDelete($record);
+        return $record->status === 'draft'
+            ? parent::getDeleteAuthorizationResponse($record)
+            : Response::deny();
     }
 
     public static function getRecordRouteBindingEloquentQuery(): Builder

@@ -36,20 +36,20 @@ class P2InterfaceTest extends TestCase
         $user = $this->admin();
         $user->forceFill(['locale' => 'id'])->save();
 
-        $this->get('/admin/invoices')->assertOk()->assertSee('Faktur')->assertSee('lang="id"', false);
-        $this->get('/admin/invoices/create')->assertOk()->assertSee('Harga akhir (yang dibayar)');
+        $this->get('/invoices')->assertOk()->assertSee('Faktur')->assertSee('lang="id"', false);
+        $this->get('/invoices/create')->assertOk()->assertSee('Harga akhir (yang dibayar)');
     }
 
     public function test_preferences_switch_theme_and_language_for_one_user(): void
     {
         $user = $this->admin();
-        $this->from('/admin/invoices')->post(route('kairos.prefs'), ['theme' => 'harbour'])->assertRedirect('/admin/invoices');
+        $this->from('/invoices')->post(route('kairos.prefs'), ['theme' => 'harbour'])->assertRedirect('/invoices');
         $this->post(route('kairos.prefs'), ['locale' => 'id'])->assertRedirect();
         $this->post(route('kairos.prefs'), ['theme' => 'nope'])->assertSessionHasErrors('theme');
 
         $user->refresh();
         $this->assertSame(['harbour', 'id'], [$user->theme, $user->locale]);
-        $this->withSession(['onboarding.prompted' => true])->get('/admin')->assertOk()->assertSee('data-kairos-theme="harbour"', false)->assertSee('Manrope');
+        $this->withSession(['onboarding.prompted' => true])->get('/')->assertOk()->assertSee('data-kairos-theme="harbour"', false)->assertSee('Manrope');
     }
 
     public function test_every_theme_has_full_light_and_dark_tokens(): void
@@ -79,7 +79,7 @@ class P2InterfaceTest extends TestCase
     {
         $panel = Filament::getPanel('admin');
         Filament::setCurrentPanel($panel);
-        $urls = ['/admin'];
+        $urls = ['/'];
         foreach ($panel->getResources() as $resource) {
             foreach ($resource::getPages() as $name => $page) {
                 $class = $page->getPage();

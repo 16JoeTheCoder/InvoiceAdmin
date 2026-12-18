@@ -30,7 +30,7 @@ class TaxSummaryPage extends Page implements HasSchemas
 
     protected static ?string $moduleKey = 'ppn_netting';
 
-    protected static array $moduleRoles = ['Finance'];
+    protected static ?string $modulePermission = 'coretax.view';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalculator;
 
@@ -74,6 +74,7 @@ class TaxSummaryPage extends Page implements HasSchemas
     {
         return [
             Action::make('pdf')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('coretax.export'))
                 ->label('Download PDF')
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->action(function () {

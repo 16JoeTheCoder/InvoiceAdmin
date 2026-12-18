@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class PaymentPolicy extends RolePolicy
+class PaymentPolicy extends PermissionPolicy
 {
-    protected array $read = ['Sales'];
-
-    protected array $write = ['Finance'];
+    protected string $group = 'payments';
 }

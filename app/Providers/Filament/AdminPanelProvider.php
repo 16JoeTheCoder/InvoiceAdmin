@@ -46,12 +46,12 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            ->path('') // the ERP is the whole site; old /admin links 301 here (routes/web.php)
             ->login(\App\Filament\Auth\Login::class)
             ->profile(isSimple: false)
             // Two-factor sign-in with an authenticator app (TOTP) and recovery codes; required unless KAIROS_MFA_REQUIRED=false.
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: (bool) config('app.mfa_required', true))
-            ->multiFactorAuthenticationRequiredMiddlewareName(\App\Http\Middleware\RequireMfaUnlessAccessSso::class)
+            ->multiFactorAuthenticationRequiredMiddlewareName(\App\Http\Middleware\RequireMfaUnlessGoogle::class)
             ->spa()
             ->brandName('Kairos ERP')
             ->brandLogo(fn () => ($company = $this->company()) ? view('filament.hooks.brand-logo', ['company' => $company]) : null)
@@ -72,6 +72,8 @@ class AdminPanelProvider extends PanelProvider
             ])->all())
             ->renderHook(PanelsRenderHook::CONTENT_START, fn (): string => view('filament.hooks.onboarding-banner')->render())
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('filament.hooks.brand-tokens')->render())
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn (): string => view('filament.hooks.google-error')->render())
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): string => view('filament.hooks.google-login')->render())
             ->globalSearch(false) // Ctrl+K opens the command palette instead
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => view('filament.hooks.palette-trigger')->render().view('filament.hooks.preferences')->render())
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => view('filament.hooks.palette')->render().Blade::render("@vite(['resources/js/kairos-motion.js', 'resources/js/kairos-palette.js'])"))
@@ -98,7 +100,6 @@ class AdminPanelProvider extends PanelProvider
                 StartSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
-                \App\Http\Middleware\SignInWithCloudflareAccess::class,
                 SignInTrustedDevice::class,
                 AuthenticateSession::class,
                 SetLocale::class,

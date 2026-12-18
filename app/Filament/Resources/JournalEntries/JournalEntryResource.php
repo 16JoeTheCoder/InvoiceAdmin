@@ -44,8 +44,6 @@ class JournalEntryResource extends Resource
 
     protected static ?string $moduleKey = 'double_entry_gl';
 
-    protected static array $moduleRoles = ['Finance'];
-
     protected static ?string $model = JournalEntry::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQueueList;
@@ -188,6 +186,7 @@ class JournalEntryResource extends Resource
     public static function reverseAction(): Action
     {
         return Action::make('reverse')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.void'))
             ->label('Reverse')
             ->icon(Heroicon::OutlinedArrowUturnLeft)
             ->color('warning')

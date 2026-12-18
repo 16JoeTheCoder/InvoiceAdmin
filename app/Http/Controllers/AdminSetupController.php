@@ -35,7 +35,7 @@ class AdminSetupController extends Controller
         });
         AdminSetup::burn();
 
-        return redirect('/admin/login')->with('status', 'Admin created. Sign in.');
+        return redirect('/login')->with('status', 'Admin created. Sign in.');
     }
 
     private function guard(Request $request, string $token): void

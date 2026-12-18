@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class VendorBillPolicy extends RolePolicy
+class VendorBillPolicy extends PermissionPolicy
 {
-    protected array $read = [];
-
-    protected array $write = ['Finance'];
+    protected string $group = 'accounting';
 }

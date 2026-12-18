@@ -78,14 +78,16 @@ class DocumentTemplateResource extends Resource
 
     public static function makeDefaultAction(): Action
     {
-        return Action::make('makeDefault')->label('Use as default')->icon(Heroicon::OutlinedStar)
+        return Action::make('makeDefault')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('settings.manage'))->label('Use as default')->icon(Heroicon::OutlinedStar)
             ->visible(fn (DocumentTemplate $record) => ! $record->is_default)
             ->action(fn (DocumentTemplate $record) => app(DocumentTemplateLibrary::class)->makeDefault($record));
     }
 
     public static function duplicateAction(): Action
     {
-        return Action::make('duplicate')->label('Duplicate')->icon(Heroicon::OutlinedDocumentDuplicate)
+        return Action::make('duplicate')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('settings.manage'))->label('Duplicate')->icon(Heroicon::OutlinedDocumentDuplicate)
             ->action(function (DocumentTemplate $record) {
                 $copy = $record->replicate();
                 $copy->name = $record->name.' (copy)';

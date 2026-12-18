@@ -24,7 +24,8 @@ class ListDocumentTemplates extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('library')->label('Add ready-made')->icon(Heroicon::OutlinedSparkles)->color('gray')
+            Action::make('library')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('settings.manage'))->label('Add ready-made')->icon(Heroicon::OutlinedSparkles)->color('gray')
                 ->schema([
                     Select::make('preset')->label('Template')->required()->native(false)
                         ->options(collect(DocumentTemplateLibrary::presets())->map(fn ($p) => $p['name'])->all()),
@@ -37,7 +38,8 @@ class ListDocumentTemplates extends ListRecords
                     ]);
                     $this->redirect(DocumentTemplateResource::getUrl('edit', ['record' => $t]), navigate: true);
                 }),
-            Action::make('importXlsx')->label('Import from Excel')->icon(Heroicon::OutlinedTableCells)->color('gray')
+            Action::make('importXlsx')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('settings.manage'))->label('Import from Excel')->icon(Heroicon::OutlinedTableCells)->color('gray')
                 ->modalDescription(__('Upload an .xlsx invoice design. Write {{number}}, {{date}}, {{customer.name}}, {{grand_total}} and so on in the cells; the row with {{item.description}} repeats for every line. From Google Sheets: File → Download → Microsoft Excel.'))
                 ->schema([
                     TextInput::make('name')->required()->maxLength(100),

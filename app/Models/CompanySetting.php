@@ -16,7 +16,7 @@ class CompanySetting extends Model
 
     protected function casts(): array
     {
-        return ['invoice_numbering_confirmed' => 'boolean', 'invoice_next_number' => 'integer', 'access_synced_at' => 'datetime'];
+        return ['invoice_numbering_confirmed' => 'boolean', 'invoice_next_number' => 'integer'];
     }
 
     public static function current(): self

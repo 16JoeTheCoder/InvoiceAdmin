@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class PriceListPolicy extends RolePolicy
+class PriceListPolicy extends PermissionPolicy
 {
-    protected array $read = ['Sales'];
-
-    protected array $write = ['Finance'];
+    protected string $group = 'products';
 }

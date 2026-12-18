@@ -9,6 +9,11 @@ use Filament\Widgets\ChartWidget;
 
 class RevenueCogsChartWidget extends ChartWidget
 {
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->can('dashboard.view');
+    }
+
     protected static ?int $sort = 2;
 
     public function getHeading(): ?string
