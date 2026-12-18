@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class StockTransferPolicy extends RolePolicy
+class StockTransferPolicy extends PermissionPolicy
 {
-    protected array $read = ['Sales', 'Finance'];
-
-    protected array $write = ['Warehouse'];
+    protected string $group = 'stock';
 }

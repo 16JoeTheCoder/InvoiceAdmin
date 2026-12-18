@@ -51,6 +51,7 @@ class CustomersTable
             ->recordActions([
                 EditAction::make(),
                 Action::make('statement')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('customers.view'))
                     ->label('Statement')
                     ->icon(Heroicon::OutlinedDocumentText)
                     ->color('gray')

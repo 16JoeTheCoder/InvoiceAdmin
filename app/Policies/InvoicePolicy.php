@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class InvoicePolicy extends RolePolicy
+class InvoicePolicy extends PermissionPolicy
 {
-    protected array $read = ['Warehouse'];
-
-    protected array $write = ['Sales', 'Finance'];
+    protected string $group = 'invoices';
 }

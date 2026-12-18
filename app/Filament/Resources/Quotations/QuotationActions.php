@@ -25,6 +25,7 @@ final class QuotationActions
     public static function send(): Action
     {
         return Action::make('send')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('quotations.edit'))
             ->label('Mark as sent')
             ->icon(Heroicon::OutlinedPaperAirplane)
             ->visible(fn (Quotation $record) => $record->status === 'draft')
@@ -37,6 +38,7 @@ final class QuotationActions
     public static function convertToSalesOrder(): Action
     {
         return Action::make('convertToSalesOrder')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('quotations.create'))
             ->label('Convert to sales order')
             ->icon(Heroicon::OutlinedClipboardDocumentCheck)
             ->visible(fn (Quotation $record) => in_array($record->status, self::OPEN, true))
@@ -58,6 +60,7 @@ final class QuotationActions
     public static function convertToInvoice(): Action
     {
         return Action::make('convertToInvoice')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('invoices.create'))
             ->label('Convert to invoice')
             ->icon(Heroicon::OutlinedDocumentCurrencyDollar)
             ->visible(fn (Quotation $record) => in_array($record->status, self::OPEN, true))

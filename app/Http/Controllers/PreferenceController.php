@@ -23,6 +23,6 @@ class PreferenceController extends Controller
 
         $back = url()->previous();
 
-        return redirect()->to(str_starts_with($back, url('/admin')) ? $back : url('/admin'));
+        return redirect()->to($back === url('/') || str_starts_with($back, url('/').'/') ? $back : url('/'));
     }
 }

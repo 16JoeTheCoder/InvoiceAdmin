@@ -20,6 +20,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 
 class PurchaseOrderResource extends Resource
@@ -60,9 +61,11 @@ class PurchaseOrderResource extends Resource
         return in_array($record->status, [PurchaseOrderStatus::Draft, PurchaseOrderStatus::Ordered], true) && parent::canEdit($record);
     }
 
-    public static function canDelete(Model $record): bool
+    public static function getDeleteAuthorizationResponse(Model $record): Response
     {
-        return $record->status === PurchaseOrderStatus::Draft && parent::canDelete($record);
+        return $record->status === PurchaseOrderStatus::Draft
+            ? parent::getDeleteAuthorizationResponse($record)
+            : Response::deny();
     }
 
     public static function getRecordRouteBindingEloquentQuery(): Builder

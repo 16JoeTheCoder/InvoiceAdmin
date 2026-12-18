@@ -12,6 +12,8 @@ $PHP $COMPOSER install --no-dev --optimize-autoloader --no-interaction --no-prog
 # Back up the database first; stop the deploy if the backup fails.
 if ! $PHP artisan kairos:backup; then echo "backup failed, deploy stopped"; $PHP artisan up; exit 1; fi
 $PHP artisan migrate --force
+# Roles and permissions: idempotent, never overwrites toggles made in Roles & Permissions.
+$PHP artisan db:seed --class=RoleSeeder --force
 # First Phase 2 deploy only: start with the Essentials module set (marker file makes this one-time).
 $PHP artisan kairos:modules essentials --once
 [ -e public/storage ] || ln -s ../storage/app/public public/storage

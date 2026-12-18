@@ -22,6 +22,7 @@ class ListProducts extends ListRecords
     {
         return [
             Action::make('import')
+                ->authorize(fn (): bool => (bool) (auth()->user()?->can('products.create') && auth()->user()?->can('products.edit') && auth()->user()?->can('stock.edit')))
                 ->label('Import')
                 ->icon(Heroicon::OutlinedArrowUpTray)
                 ->color('gray')
@@ -56,6 +57,7 @@ class ListProducts extends ListRecords
                         ->send();
                 }),
             Action::make('export')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('products.export'))
                 ->label('Export')
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')

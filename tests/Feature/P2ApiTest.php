@@ -85,7 +85,7 @@ class P2ApiTest extends TestCase
         $user->assignRole(Role::findOrCreate('Super Admin', 'web'));
         $this->actingAs($user);
 
-        $this->get('/admin/api-keys')->assertOk();
+        $this->get('/api-keys')->assertOk();
         Livewire::test(ListApiKeys::class)
             ->callAction('newKey', ['name' => 'Claude', 'scopes' => ['reports:read']])
             ->assertNotified();

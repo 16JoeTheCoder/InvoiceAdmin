@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class DeliveryNotePolicy extends RolePolicy
+class DeliveryNotePolicy extends PermissionPolicy
 {
-    protected array $read = ['Sales', 'Finance'];
-
-    protected array $write = ['Warehouse'];
+    protected string $group = 'invoices';
 }

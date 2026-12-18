@@ -21,3 +21,5 @@
 - 2026-12-14: Phase 2 done: pricing engine, templates + xlsx import, A4 print pack, 5 themes, ID/EN (862 strings), module store, Ctrl+K palette, API keys + MCP, private receipts, no SVG, required 2FA, Cloudflare-only TrustProxies, verified backup before migrate. 130 tests green.
 - 2026-12-14: Trusted devices (90-day cookie, password re-check on sensitive pages), setup guide + reminder banner, invoice numbering ({MR}-T-{N}, continuous, editable with warnings, safe under parallel saves), logo/favicon settings with 4 starter marks, ID translations for the new screens. 146 tests green.
 - 2026-12-14: Google sign-in via Cloudflare Access (signed JWT check, no password/2FA for Google sessions), Users page as the Access allow list with sync status, kairos:users, create-admin --google, Access logout. 157 tests green.
+
+- 2026-12-18: Access removed, Google + password sign-in, Roles & Permissions, panel at `/`, cutover to erp.kairosjakarta.com. 156 tests green.

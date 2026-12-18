@@ -36,7 +36,7 @@ class BankReconciliationPage extends Page implements HasTable
 
     protected static ?string $moduleKey = 'klikbca_recon';
 
-    protected static array $moduleRoles = ['Finance'];
+    protected static ?string $modulePermission = 'accounting.view';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;
 
@@ -88,12 +88,14 @@ class BankReconciliationPage extends Page implements HasTable
             ])
             ->recordActions([
                 Action::make('reconcile')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.edit'))
                     ->label('Reconcile')
                     ->icon(Heroicon::OutlinedLink)
                     ->button()
                     ->visible(fn (BankMutation $record) => (bool) $this->suggestion($record))
                     ->action(fn (BankMutation $record) => $this->reconcile($record, $this->suggestion($record))),
                 Action::make('match')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.edit'))
                     ->label('Match…')
                     ->icon(Heroicon::OutlinedArrowsRightLeft)
                     ->modalHeading(__('Match to invoice'))
@@ -113,6 +115,7 @@ class BankReconciliationPage extends Page implements HasTable
                     ])
                     ->action(fn (array $data, BankMutation $record) => $this->reconcile($record, Invoice::query()->findOrFail($data['invoice_id']))),
                 Action::make('ignore')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.edit'))
                     ->label('Ignore')
                     ->icon(Heroicon::OutlinedNoSymbol)
                     ->color('gray')
@@ -129,6 +132,7 @@ class BankReconciliationPage extends Page implements HasTable
     public function importAction(): Action
     {
         return Action::make('import')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.create'))
             ->label('Import KlikBCA CSV')
             ->icon(Heroicon::OutlinedArrowUpTray)
             ->schema([

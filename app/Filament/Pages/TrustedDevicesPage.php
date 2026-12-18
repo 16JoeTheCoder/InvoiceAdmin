@@ -37,6 +37,11 @@ class TrustedDevicesPage extends Page implements HasTable
 
     protected string $view = 'filament.pages.trusted-devices-page';
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->can('settings.view');
+    }
+
     public function table(Table $table): Table
     {
         $currentId = TrustedDevices::current(request())?->getKey();

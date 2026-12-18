@@ -164,6 +164,7 @@ class WithholdingTaxRecordResource extends Resource
             ])
             ->recordActions([
                 Action::make('recordBupot')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('coretax.edit'))
                     ->label('Record Bupot number')
                     ->icon(Heroicon::OutlinedCheckBadge)
                     ->fillForm(fn (WithholdingTaxRecord $record) => ['bupot_number' => $record->bupot_number])
@@ -180,6 +181,7 @@ class WithholdingTaxRecordResource extends Resource
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('exportBppu')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('coretax.export'))
                         ->label('Export BPPU XML')
                         ->icon(Heroicon::OutlinedDocumentArrowDown)
                         ->deselectRecordsAfterCompletion()

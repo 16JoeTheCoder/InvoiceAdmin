@@ -21,6 +21,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
@@ -63,9 +64,11 @@ class InvoiceResource extends Resource
         return $record->status === InvoiceStatus::Draft && parent::canEdit($record);
     }
 
-    public static function canDelete(Model $record): bool
+    public static function getDeleteAuthorizationResponse(Model $record): Response
     {
-        return $record->status === InvoiceStatus::Draft && parent::canDelete($record);
+        return $record->status === InvoiceStatus::Draft
+            ? parent::getDeleteAuthorizationResponse($record)
+            : Response::deny();
     }
 
     public static function form(Schema $schema): Schema

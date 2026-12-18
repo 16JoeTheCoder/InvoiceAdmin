@@ -39,7 +39,9 @@ class Login extends BaseLogin
         $user = Filament::auth()->user();
 
         if ($response && $user && ($this->data['trust_device'] ?? false)) {
-            if (filled($user->app_authentication_secret)) {
+            if (! $user->can('settings.view')) {
+                Notification::make()->title(__('Your role does not allow trusted devices.'))->warning()->send();
+            } elseif (filled($user->app_authentication_secret)) {
                 TrustedDevices::trust($user, (string) ($this->data['device_name'] ?? ''), request());
             } else {
                 Notification::make()->title(__('Set up two-factor sign-in first, then trust this device from Trusted devices.'))->warning()->send();

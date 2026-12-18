@@ -45,6 +45,7 @@ class InvoiceActions
     public static function finalize(): Action
     {
         return Action::make('finalize')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('invoices.edit'))
             ->label('Finalize & deduct stock')
             ->icon(Heroicon::OutlinedCheckBadge)
             ->color('primary')
@@ -60,14 +61,14 @@ class InvoiceActions
                     ->visible(fn () => self::userHasRole('Super Admin')),
                 Toggle::make('override_credit_limit')
                     ->label('Override credit limit')
-                    ->visible(fn () => self::userHasRole('Super Admin', 'Finance')),
+                    ->visible(fn () => (bool) auth()->user()?->can('accounting.edit')),
             ])
             ->action(function (array $data, Invoice $record, Component $livewire) {
                 try {
                     app(InvoiceService::class)->finalize(
                         $record,
                         allowNegative: ($data['allow_negative'] ?? false) && self::userHasRole('Super Admin'),
-                        overrideCreditLimit: ($data['override_credit_limit'] ?? false) && self::userHasRole('Super Admin', 'Finance'),
+                        overrideCreditLimit: ($data['override_credit_limit'] ?? false) && auth()->user()?->can('accounting.edit'),
                     );
                 } catch (DomainException $e) {
                     Notification::make()->title('Invoice not finalized')->body($e->getMessage())->danger()->persistent()->send();
@@ -83,6 +84,7 @@ class InvoiceActions
     public static function recordPayment(): Action
     {
         return Action::make('recordPayment')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('payments.create'))
             ->label('Record payment')
             ->icon(Heroicon::OutlinedBanknotes)
             ->color('success')
@@ -132,6 +134,7 @@ class InvoiceActions
     public static function suratJalan(): Action
     {
         return Action::make('suratJalan')
+                ->authorize(fn (): bool => (bool) (auth()->user()?->can('invoices.edit') || auth()->user()?->can('stock.edit')))
             ->label('Generate Surat Jalan')
             ->icon(Heroicon::OutlinedTruck)
             ->visible(fn (Invoice $record) => $record->isFinalized()
@@ -209,6 +212,7 @@ class InvoiceActions
     public static function duplicate(): Action
     {
         return Action::make('duplicate')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('invoices.create'))
             ->label('Duplicate')
             ->icon(Heroicon::OutlinedDocumentDuplicate)
             ->requiresConfirmation()
@@ -223,6 +227,7 @@ class InvoiceActions
     public static function void(): Action
     {
         return Action::make('void')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('invoices.void'))
             ->label('Void')
             ->icon(Heroicon::OutlinedNoSymbol)
             ->color('danger')

@@ -33,7 +33,7 @@ class StockOpnamePage extends Page implements HasSchemas
 
     protected static ?string $moduleKey = 'stock_opname';
 
-    protected static array $moduleRoles = ['Warehouse'];
+    protected static ?string $modulePermission = 'stock.edit';
 
     protected string $view = 'filament.pages.stock-opname-page';
 

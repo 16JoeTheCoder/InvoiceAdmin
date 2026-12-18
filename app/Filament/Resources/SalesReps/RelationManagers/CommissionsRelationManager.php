@@ -46,12 +46,14 @@ class CommissionsRelationManager extends RelationManager
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('approve')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.edit'))
                         ->label('Approve')
                         ->icon(Heroicon::OutlinedCheck)
                         ->requiresConfirmation()
                         ->action(fn (Collection $records) => $this->moveCommissions($records, 'accrued', 'approved'))
                         ->deselectRecordsAfterCompletion(),
                     BulkAction::make('markPaid')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.edit'))
                         ->label('Mark paid (monthly payout)')
                         ->icon(Heroicon::OutlinedBanknotes)
                         ->requiresConfirmation()

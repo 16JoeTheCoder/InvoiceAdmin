@@ -36,7 +36,7 @@ class CoretaxExportPage extends Page implements HasTable
 
     protected static ?string $moduleKey = 'coretax_faktur';
 
-    protected static array $moduleRoles = ['Finance'];
+    protected static ?string $modulePermission = 'coretax.view';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentArrowDown;
 
@@ -107,12 +107,14 @@ class CoretaxExportPage extends Page implements HasTable
             ])
             ->toolbarActions([
                 BulkAction::make('exportXml')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('coretax.export'))
                     ->label('Export XML')
                     ->icon(Heroicon::OutlinedDocumentArrowDown)
                     ->color('primary')
                     ->deselectRecordsAfterCompletion()
                     ->action(fn (Collection $records) => $this->exportXml($records)),
                 BulkAction::make('recordNsfp')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('coretax.edit'))
                     ->label('Record NSFP numbers')
                     ->icon(Heroicon::OutlinedCheckBadge)
                     ->modalDescription(__('Enter the 17-digit Nomor Seri Faktur Pajak assigned by Coretax after upload.'))
@@ -161,7 +163,7 @@ class CoretaxExportPage extends Page implements HasTable
             ->emptyStateActions([
                 Action::make('invoices')
                     ->label('Go to invoices')
-                    ->url(fn () => class_exists($resource = 'App\\Filament\\Resources\\Invoices\\InvoiceResource') ? $resource::getUrl() : url('/admin/invoices')),
+                    ->url(fn () => class_exists($resource = 'App\\Filament\\Resources\\Invoices\\InvoiceResource') ? $resource::getUrl() : url('/invoices')),
             ]);
     }
 

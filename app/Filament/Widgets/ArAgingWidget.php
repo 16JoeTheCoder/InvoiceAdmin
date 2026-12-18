@@ -13,6 +13,11 @@ use Illuminate\Support\Facades\Route;
 
 class ArAgingWidget extends TableWidget
 {
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->can('dashboard.view');
+    }
+
     protected static ?int $sort = 5;
 
     protected int|string|array $columnSpan = 'full';

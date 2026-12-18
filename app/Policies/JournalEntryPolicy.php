@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class JournalEntryPolicy extends RolePolicy
+class JournalEntryPolicy extends PermissionPolicy
 {
-    protected array $read = [];
-
-    protected array $write = ['Finance'];
+    protected string $group = 'accounting';
 }

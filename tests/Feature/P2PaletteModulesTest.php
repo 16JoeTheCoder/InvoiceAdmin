@@ -25,7 +25,7 @@ class P2PaletteModulesTest extends TestCase
     {
         [$customer, , $product] = $this->world();
 
-        $res = $this->getJson('/admin/palette?q='.urlencode('new invoice for sekawan 2x 275/40R20 final 5,9jt'))->assertOk();
+        $res = $this->getJson('/palette?q='.urlencode('new invoice for sekawan 2x 275/40R20 final 5,9jt'))->assertOk();
         $first = $res->json('results.0');
         $this->assertSame('create', $first['kind']);
         $this->assertStringContainsString('Sekawan Ban', $first['title']);
@@ -37,7 +37,7 @@ class P2PaletteModulesTest extends TestCase
     {
         [$customer, $warehouse, $product] = $this->world();
 
-        $this->get("/admin/invoices/create?customer={$customer->id}&product={$product->id}&qty=2&final=5895000")->assertOk();
+        $this->get("/invoices/create?customer={$customer->id}&product={$product->id}&qty=2&final=5895000")->assertOk();
 
         Livewire::withQueryParams(['customer' => $customer->id, 'product' => $product->id, 'qty' => 2, 'final' => '5895000'])
             ->test(CreateInvoice::class)
@@ -57,7 +57,7 @@ class P2PaletteModulesTest extends TestCase
     {
         [$customer, , $product] = $this->world();
 
-        $titles = fn (string $q) => collect($this->getJson('/admin/palette?q='.urlencode($q))->assertOk()->json('results'))->pluck('title')->all();
+        $titles = fn (string $q) => collect($this->getJson('/palette?q='.urlencode($q))->assertOk()->json('results'))->pluck('title')->all();
 
         $this->assertContains('Sekawan Ban', $titles('sekawan'));
         $this->assertContains('KUM-1 · Kumho 275/40R20', $titles('275/40R20'));
@@ -72,7 +72,7 @@ class P2PaletteModulesTest extends TestCase
 
     public function test_palette_needs_a_signed_in_user(): void
     {
-        $this->get('/admin/palette?q=x')->assertRedirect();
+        $this->get('/palette?q=x')->assertRedirect();
     }
 
     public function test_essentials_preset_and_command(): void
@@ -80,7 +80,7 @@ class P2PaletteModulesTest extends TestCase
         $this->admin();
         Livewire::test(ModuleManagerPage::class)->call('applyPreset', 'essentials')->assertRedirect();
         $this->assertEqualsCanonicalizing(ModuleCatalog::ESSENTIALS_KEYS, ErpModule::query()->where('is_enabled', true)->where('is_core', false)->pluck('key')->all());
-        $this->get('/admin/settings/modules')->assertOk()->assertSee('Essentials')->assertSee('API & AI access');
+        $this->get('/settings/modules')->assertOk()->assertSee('Essentials')->assertSee('API & AI access');
 
         $this->artisan('kairos:modules', ['preset' => 'full', '--once' => true])->assertSuccessful();
         $this->assertSame(ErpModule::query()->where('is_core', false)->count(), ErpModule::query()->where('is_enabled', true)->where('is_core', false)->count());

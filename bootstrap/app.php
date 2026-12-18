@@ -13,12 +13,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo('/admin/login');
+        $middleware->redirectGuestsTo('/login');
         $middleware->alias(['api.key' => \App\Http\Middleware\AuthenticateApiKey::class]);
-        // Trust forwarded headers from Cloudflare's edge only (never '*').
+        // HTTPS is terminated by Cloudflare. All proxies are trusted for client IP, port and scheme;
+        // the forwarded Host header is deliberately ignored.
         $middleware->trustProxies(
-            at: (require __DIR__.'/../config/trustedproxy.php')['cloudflare'],
-            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

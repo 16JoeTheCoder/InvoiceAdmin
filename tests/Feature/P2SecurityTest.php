@@ -21,6 +21,12 @@ class P2SecurityTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+    }
+
     private function expenseWithReceipt(): \App\Models\Expense
     {
         app(JournalEngineInterface::class)->ensureChart();
@@ -48,11 +54,11 @@ class P2SecurityTest extends TestCase
         $expense = $this->expenseWithReceipt();
         $url = PrivateFileController::url($expense);
 
-        $this->assertStringContainsString('/admin/files/expense/', $url);
+        $this->assertStringContainsString('/files/expense/', $url);
         $this->get($url)->assertRedirect();
         $this->actingAs($this->user('Warehouse'))->get($url)->assertForbidden();
         $this->actingAs($this->user('Finance'))->get($url)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
-        $this->actingAs($this->user('Finance'))->get('/admin/files/other/'.$expense->id)->assertNotFound();
+        $this->actingAs($this->user('Finance'))->get('/files/other/'.$expense->id)->assertNotFound();
         $this->assertFalse(Storage::disk('public')->exists('expenses/nota.pdf'));
     }
 
@@ -94,12 +100,14 @@ class P2SecurityTest extends TestCase
         $this->assertNotSame('JBSWY3DPEHPK3PXP', $user->getRawOriginal('app_authentication_secret'));
     }
 
-    public function test_forwarded_ip_is_trusted_from_cloudflare_only(): void
+    public function test_cloudflare_headers_give_the_real_ip_and_https_but_never_a_new_host(): void
     {
-        \Illuminate\Support\Facades\Route::get('/_ip', fn (\Illuminate\Http\Request $r) => $r->ip());
+        \Illuminate\Support\Facades\Route::get('/_ip', fn (\Illuminate\Http\Request $r) => $r->ip().' '.url('/x'));
 
-        $this->withServerVariables(['REMOTE_ADDR' => '162.158.1.1'])->get('/_ip', ['X-Forwarded-For' => '36.80.1.2'])->assertSee('36.80.1.2');
-        $this->withServerVariables(['REMOTE_ADDR' => '45.10.10.10'])->get('/_ip', ['X-Forwarded-For' => '36.80.1.2'])->assertSee('45.10.10.10');
+        $this->withServerVariables(['REMOTE_ADDR' => '162.158.1.1'])
+            ->get('/_ip', ['X-Forwarded-For' => '1.2.3.4, 36.80.1.2', 'X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'evil.example'])
+            ->assertSee('36.80.1.2 https://localhost', false)
+            ->assertDontSee('evil.example');
     }
 
     public function test_deploy_backup_is_written_and_verified(): void

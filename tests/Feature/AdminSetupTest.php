@@ -23,7 +23,7 @@ class AdminSetupTest extends TestCase
         $this->post("/setup/$token", [
             'name' => 'Josef', 'email' => 'owner@example.com',
             'password' => 'a-long-password-1', 'password_confirmation' => 'a-long-password-1',
-        ])->assertRedirect('/admin/login');
+        ])->assertRedirect('/login');
 
         $this->assertTrue(User::where('email', 'owner@example.com')->first()->hasRole('Super Admin'));
         $this->get("/setup/$token")->assertNotFound();

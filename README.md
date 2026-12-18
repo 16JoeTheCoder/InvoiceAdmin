@@ -9,7 +9,7 @@ composer install && npm ci && npm run build
 cp .env.example .env && php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed --seeder=KairosDemoSeeder
-php artisan serve   # http://127.0.0.1:8000/admin  (admin@kairosjakarta.com / password)
+php artisan serve   # http://127.0.0.1:8000  (admin@kairosjakarta.com / password)
 php artisan test
 ```
 

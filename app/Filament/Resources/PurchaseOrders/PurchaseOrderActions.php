@@ -24,6 +24,7 @@ final class PurchaseOrderActions
     public static function markOrdered(): Action
     {
         return Action::make('markOrdered')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('purchase_orders.edit'))
             ->label('Mark ordered')
             ->icon(Heroicon::OutlinedPaperAirplane)
             ->visible(fn (PurchaseOrder $record) => $record->status === PurchaseOrderStatus::Draft)
@@ -43,6 +44,7 @@ final class PurchaseOrderActions
     public static function receiveGoods(): Action
     {
         return Action::make('receiveGoods')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('purchase_orders.edit'))
             ->label('Receive goods')
             ->icon(Heroicon::OutlinedInboxArrowDown)
             ->color('success')
@@ -80,6 +82,7 @@ final class PurchaseOrderActions
     public static function cancel(): Action
     {
         return Action::make('cancel')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('purchase_orders.void'))
             ->label('Cancel')
             ->icon(Heroicon::OutlinedXCircle)
             ->color('danger')

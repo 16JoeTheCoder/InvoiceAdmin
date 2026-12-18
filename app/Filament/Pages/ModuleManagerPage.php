@@ -60,7 +60,7 @@ class ModuleManagerPage extends Page
 
     public static function canAccess(): bool
     {
-        return (bool) auth()->user()?->hasRole('Super Admin');
+        return (bool) auth()->user()?->can('modules.manage');
     }
 
     /** @return Collection<int, ErpModule> */

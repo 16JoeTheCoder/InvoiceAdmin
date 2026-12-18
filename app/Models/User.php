@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Jobs\SyncAccessGroup;
+use App\Support\Permissions;
+use DomainException;
 use App\Support\TrustedDevices;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -37,6 +38,46 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->hasMany(TrustedDevice::class);
     }
 
+    /** True when nobody else could administer the system if this user went away. */
+    public function isLastSuperAdmin(): bool
+    {
+        return $this->exists && $this->hasRole(Permissions::SUPER_ADMIN)
+            && static::query()->whereKeyNot($this->getKey())->where('active', true)
+                ->whereHas('roles', fn ($q) => $q->where('name', Permissions::SUPER_ADMIN))->doesntExist();
+    }
+
+    public function disconnectGoogle(): void
+    {
+        $this->forceFill(['google_id' => null, 'google_avatar' => null])->save();
+    }
+
+    /** booting(), not booted(): these guards must run before HasRoles detaches the roles of a deleted user. */
+    protected static function booting(): void
+    {
+        static::deleting(fn (User $user) => $user->guardAgainstLockout('delete'));
+
+        static::updating(function (User $user): void {
+            if ($user->isDirty('active') && ! $user->active) {
+                $user->guardAgainstLockout('deactivate');
+            }
+            // A changed email may mean a different person: the old Google link must not carry over.
+            if ($user->isDirty('email') && ! $user->isDirty('google_id')) {
+                $user->google_id = null;
+                $user->google_avatar = null;
+            }
+        });
+    }
+
+    private function guardAgainstLockout(string $verb): void
+    {
+        if ($this->is(auth()->user())) {
+            throw new DomainException("You cannot {$verb} your own account.");
+        }
+        if ($this->isLastSuperAdmin()) {
+            throw new DomainException("You cannot {$verb} the last Super Admin.");
+        }
+    }
+
     protected static function booted(): void
     {
         // A new password or a reset/changed authenticator removes every trusted device.
@@ -48,14 +89,6 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
                 TrustedDevices::revokeAll($user);
             }
         });
-
-        // Active users' emails are the Cloudflare Access allow list.
-        static::saved(function (User $user): void {
-            if ($user->wasRecentlyCreated || $user->wasChanged(['email', 'active'])) {
-                SyncAccessGroup::dispatch();
-            }
-        });
-        static::deleted(fn () => SyncAccessGroup::dispatch());
     }
 
     /** @return array<string, string> */

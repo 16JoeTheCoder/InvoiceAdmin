@@ -36,7 +36,7 @@ class LeadIntegrationTest extends TestCase
         $this->get(ProductResource::getUrl('index'))->assertOk();
         $this->get(InvoiceResource::getUrl('index'))->assertOk(); // read-only for warehouse
         $this->get(InvoiceResource::getUrl('create'))->assertForbidden();
-        $this->get('/admin/accounts')->assertForbidden();
+        $this->get('/accounts')->assertForbidden();
         $this->get(ModuleManagerPage::getUrl())->assertForbidden();
         $this->get(UiStudioPage::getUrl())->assertForbidden();
 

@@ -51,8 +51,6 @@ class ExpenseResource extends Resource
 
     protected static ?string $moduleKey = 'expenses_ap';
 
-    protected static array $moduleRoles = ['Finance'];
-
     protected static ?string $model = Expense::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedReceiptPercent;
@@ -233,6 +231,7 @@ class ExpenseResource extends Resource
             ->recordActions([
                 ViewAction::make(),
                 Action::make('repeat')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('accounting.create'))
                     ->label('Record next month')
                     ->icon(Heroicon::OutlinedArrowPath)
                     ->color('gray')

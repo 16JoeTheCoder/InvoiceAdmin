@@ -32,8 +32,6 @@ class AccountResource extends Resource
 
     protected static ?string $moduleKey = 'double_entry_gl';
 
-    protected static array $moduleRoles = ['Finance'];
-
     protected static ?string $model = Account::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;

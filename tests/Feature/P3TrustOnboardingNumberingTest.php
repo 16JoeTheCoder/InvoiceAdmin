@@ -180,7 +180,7 @@ class P3TrustOnboardingNumberingTest extends TestCase
         $this->assertSame('VI-T-1200', InvoiceNumber::preview());
         $this->assertStringEndsWith('branding/starters/tread.svg', $c->faviconUrl());
         $this->assertStringEndsWith('tread.svg', (string) $c->pdfLogoPath());
-        $this->get('/admin/invoices')->assertOk()->assertSee('branding/starters/tread.svg', false);
+        $this->get('/invoices')->assertOk()->assertSee('branding/starters/tread.svg', false);
     }
 
     public function test_onboarding_prompts_once_then_banner_until_complete(): void
@@ -188,10 +188,10 @@ class P3TrustOnboardingNumberingTest extends TestCase
         $this->actingAs($this->admin());
         $this->assertGreaterThan(0, Onboarding::remaining());
 
-        $this->get('/admin')->assertRedirect(SetupGuidePage::getUrl());
-        $this->get('/admin')->assertOk()->assertSee('Continue setup');
-        $this->get('/admin/onboarding/snooze')->assertRedirect();
-        $this->get('/admin')->assertOk()->assertDontSee('Continue setup');
+        $this->get('/')->assertRedirect(SetupGuidePage::getUrl());
+        $this->get('/')->assertOk()->assertSee('Continue setup');
+        $this->get('/onboarding/snooze')->assertRedirect();
+        $this->get('/')->assertOk()->assertDontSee('Continue setup');
         $this->get(SetupGuidePage::getUrl())->assertOk();
 
         CompanySetting::current()->update([
@@ -205,7 +205,7 @@ class P3TrustOnboardingNumberingTest extends TestCase
     public function test_non_admin_sees_ask_an_admin_banner_and_no_prompt(): void
     {
         $staff = User::query()->create(['name' => 'Staff', 'email' => 's@example.test', 'password' => 'x-password-1']);
-        $this->actingAs($staff)->get('/admin')->assertOk()->assertSee('Ask an admin');
+        $this->actingAs($staff)->get('/')->assertOk()->assertSee('Ask an admin');
         $this->get(SetupGuidePage::getUrl())->assertForbidden();
     }
 
@@ -220,31 +220,31 @@ class P3TrustOnboardingNumberingTest extends TestCase
         $this->assertNotSame($token, TrustedDevice::query()->value('token_hash')); // only the hash is stored
 
         $this->withCookie(TrustedDevices::COOKIE, $token)->withSession(['onboarding.prompted' => true])
-            ->get('/admin/login')->assertRedirect();
+            ->get('/login')->assertRedirect();
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($device->fresh()->last_used_at);
 
-        $this->get('/admin/invoices')->assertOk();
-        $this->get('/admin/settings/trusted-devices')->assertRedirectContains('/admin/confirm-password');
-        $this->get('/admin/profile')->assertRedirectContains('/admin/confirm-password');
+        $this->get('/invoices')->assertOk();
+        $this->get('/settings/trusted-devices')->assertRedirectContains('/confirm-password');
+        $this->get('/profile')->assertRedirectContains('/confirm-password');
 
-        Livewire::test(ConfirmPasswordPage::class, ['return' => '/admin/settings/trusted-devices'])
+        Livewire::test(ConfirmPasswordPage::class, ['return' => '/settings/trusted-devices'])
             ->set('data.password', 'wrong')->call('confirm')->assertHasErrors(['data.password']);
         Livewire::test(ConfirmPasswordPage::class, ['return' => 'https://evil.example/x'])
             ->set('data.password', 'secret-password')->call('confirm')->assertRedirect(Filament::getUrl());
-        $this->get('/admin/settings/trusted-devices')->assertOk()->assertSee('Office PC');
+        $this->get('/settings/trusted-devices')->assertOk()->assertSee('Office PC');
     }
 
     public function test_expired_wrong_or_skipped_cookies_do_not_sign_in(): void
     {
         $user = $this->admin();
         TrustedDevices::trust($user, 'Old', request())->update(['expires_at' => now()->subDay()]);
-        $this->withCookie(TrustedDevices::COOKIE, str_repeat('a', 64))->get('/admin')->assertRedirect('/admin/login');
+        $this->withCookie(TrustedDevices::COOKIE, str_repeat('a', 64))->get('/')->assertRedirect('/login');
         $this->assertGuest();
 
         $device = TrustedDevices::trust($user, 'PC', request());
         $token = collect(\Illuminate\Support\Facades\Cookie::getQueuedCookies())->filter(fn ($c) => $c->getName() === TrustedDevices::COOKIE)->last()->getValue();
-        $this->withCookie(TrustedDevices::COOKIE, $token)->withCookie(TrustedDevices::SKIP_COOKIE, '1')->get('/admin')->assertRedirect('/admin/login');
+        $this->withCookie(TrustedDevices::COOKIE, $token)->withCookie(TrustedDevices::SKIP_COOKIE, '1')->get('/')->assertRedirect('/login');
         $this->assertGuest();
         $this->assertTrue($device->exists);
     }

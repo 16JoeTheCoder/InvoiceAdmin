@@ -2,9 +2,11 @@
 
 namespace App\Policies;
 
-class DocumentTemplatePolicy extends RolePolicy
+class DocumentTemplatePolicy extends PermissionPolicy
 {
-    protected array $read = ['Sales', 'Finance'];
+    protected string $group = 'settings';
 
-    protected array $write = ['Finance'];
+    protected array $abilities = [
+        'view' => 'view', 'create' => 'manage', 'update' => 'manage', 'delete' => 'manage', 'reorder' => 'manage',
+    ];
 }

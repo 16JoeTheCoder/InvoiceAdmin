@@ -38,6 +38,12 @@ class S5LedgerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+    }
+
     private function engine(): JournalEngineService
     {
         return app(JournalEngineInterface::class);
@@ -223,9 +229,9 @@ class S5LedgerTest extends TestCase
         $this->actingAs($user);
 
         foreach (['accounts', 'journal-entries', 'journal-entries/create', 'expenses', 'expenses/create', 'vendor-bills', 'vendor-bills/create', 'accounting-statements-page'] as $path) {
-            $this->get("/admin/{$path}")->assertOk();
+            $this->get("/{$path}")->assertOk();
         }
-        $this->get('/admin/journal-entries/'.JournalEntry::query()->value('id'))->assertOk()->assertSee('Piutang Usaha');
+        $this->get('/journal-entries/'.JournalEntry::query()->value('id'))->assertOk()->assertSee('Piutang Usaha');
 
         $engine = $this->engine();
         Livewire::test(CreateJournalEntry::class)
@@ -267,6 +273,6 @@ class S5LedgerTest extends TestCase
         $this->assertSame(2, VendorBill::query()->count());
 
         app(ModuleRegistryInterface::class)->toggle('double_entry_gl', false);
-        $this->get('/admin/accounts')->assertForbidden();
+        $this->get('/accounts')->assertForbidden();
     }
 }

@@ -14,6 +14,11 @@ use Illuminate\Support\Facades\Route;
 
 class ReorderAlertsWidget extends TableWidget
 {
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->can('dashboard.view');
+    }
+
     protected static ?int $sort = 4;
 
     public const AGING_MONTHS = 18;

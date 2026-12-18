@@ -1,10 +1,4 @@
+# Private business system: nothing here is for crawlers.
 User-agent: *
-Content-Signal: search=yes, ai-input=yes, ai-train=no
-Allow: /$
-Allow: /llms.txt
-Disallow: /admin
-Disallow: /livewire
-Disallow: /storage
-Disallow: /setup
-
-Sitemap: https://invoice.kairosjakarta.com/sitemap.xml
+Content-Signal: search=no, ai-input=no, ai-train=no
+Disallow: /

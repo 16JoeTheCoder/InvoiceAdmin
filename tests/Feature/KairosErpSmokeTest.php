@@ -456,7 +456,7 @@ class KairosErpSmokeTest extends TestCase
         }
 
         $this->actingAs($admin)->withSession(['onboarding.prompted' => true]);
-        $this->get('/admin')->assertOk();
+        $this->get('/')->assertOk();
         $panel = Filament::getPanel('admin');
         $checked = 0;
         foreach ($panel->getResources() as $resource) {

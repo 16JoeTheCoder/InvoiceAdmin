@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 /** Creates (or promotes) a Super Admin. The password is typed at a hidden prompt, never passed as an argument. */
 class CreateAdminCommand extends Command
 {
-    protected $signature = 'kairos:create-admin {email} {--name=Admin} {--google : Google sign-in only (Cloudflare Access); no password is asked or usable}';
+    protected $signature = 'kairos:create-admin {email} {--name=Admin} {--google : Google sign-in only; no password is asked or usable}';
 
     protected $description = 'Create the first Super Admin user (prompts for the password)';
 

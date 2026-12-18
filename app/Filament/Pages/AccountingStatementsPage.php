@@ -35,7 +35,7 @@ class AccountingStatementsPage extends Page implements HasSchemas
 
     protected static ?string $moduleKey = 'double_entry_gl';
 
-    protected static array $moduleRoles = ['Finance'];
+    protected static ?string $modulePermission = 'reports.view';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartLine;
 
@@ -111,6 +111,7 @@ class AccountingStatementsPage extends Page implements HasSchemas
     {
         return [
             Action::make('xlsx')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('reports.export'))
                 ->label('Export XLSX')
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
@@ -125,6 +126,7 @@ class AccountingStatementsPage extends Page implements HasSchemas
                     }, static::filename($report, 'xlsx'), ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
                 }),
             Action::make('pdf')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('reports.export'))
                 ->label('Export PDF')
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->action(function (): StreamedResponse {

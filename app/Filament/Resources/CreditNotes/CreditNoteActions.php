@@ -16,6 +16,7 @@ final class CreditNoteActions
     public static function post(): Action
     {
         return Action::make('post')
+                ->authorize(fn (): bool => (bool) auth()->user()?->can('invoices.void'))
             ->label('Post credit note')
             ->icon(Heroicon::OutlinedCheckBadge)
             ->color('primary')

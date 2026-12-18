@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-class ExpensePolicy extends RolePolicy
+class ExpensePolicy extends PermissionPolicy
 {
-    protected array $read = [];
-
-    protected array $write = ['Finance'];
+    protected string $group = 'accounting';
 }
